@@ -24,7 +24,20 @@ namespace OtimizaPC
             c.Fato("Windows", $"{(build >= 22000 ? "Windows 11" : "Windows 10")} {disp} (build {build})");
 
             foreach (var p in Wmi.Q("SELECT Name, NumberOfCores, NumberOfLogicalProcessors FROM Win32_Processor"))
-                c.Fato("Processador", $"{Wmi.S(p, "Name").Trim()} — {p["NumberOfCores"]} núcleos / {p["NumberOfLogicalProcessors"]} threads");
+            {
+                c.CpuNome = Wmi.S(p, "Name").Trim();
+                c.Fato("Processador", $"{c.CpuNome} — {p["NumberOfCores"]} núcleos / {p["NumberOfLogicalProcessors"]} threads");
+            }
+            ClassificarCpu(c);
+
+            var bb = Wmi.Q("SELECT Manufacturer, Product FROM Win32_BaseBoard").FirstOrDefault();
+            if (bb != null)
+            {
+                c.PlacaMae = $"{Wmi.S(bb, "Manufacturer").Replace("ASUSTeK COMPUTER INC.", "ASUS").Trim()} {Wmi.S(bb, "Product").Trim()}".Trim();
+                var ch = Regex.Match(Wmi.S(bb, "Product"), @"(?<![A-Z0-9])([HBZQX]\d{2,3}|A\d{3})(?![0-9])", RegexOptions.IgnoreCase);
+                if (ch.Success) c.Chipset = ch.Value.ToUpperInvariant();
+                c.Fato("Placa-mãe", c.PlacaMae + (c.Chipset.Length > 0 ? $" (chipset {c.Chipset})" : ""));
+            }
 
             c.Notebook = Wmi.Q("SELECT Name FROM Win32_Battery").Count > 0;
             var cs = Wmi.Q("SELECT Manufacturer, Model FROM Win32_ComputerSystem").FirstOrDefault();
@@ -42,7 +55,48 @@ namespace OtimizaPC
                 c.Add("Sistema", Nivel.Info, Impacto.Medio, "É um notebook",
                     "Na bateria, o Windows e o fabricante cortam bastante o desempenho da CPU e da placa de vídeo.",
                     "Jogue sempre com o carregador ligado.");
+
+            if (c.CpuAntiga)
+                c.Add("Sistema", Nivel.Info, Impacto.Alto, $"Processador antigo — provavelmente é ele que limita o FPS ({c.CpuNome})",
+                    "Jogos competitivos como Overwatch, Valorant e CS2 dependem muito do processador para FPS alto. Um processador dessa geração costuma segurar a placa de vídeo, principalmente em lutas cheias: a placa fica esperando por ele. " +
+                    "Os ajustes deste relatório tiram travadas e quedas bruscas, mas o FPS médio não sobe muito sem trocar o processador.",
+                    "Não existe ajuste no Windows que resolva. Para subir de patamar: trocar processador + placa-mãe + memória (a plataforma é antiga demais para só trocar o processador). Enquanto isso, limitar o FPS num valor que o PC segura estável deixa o jogo mais constante.");
+            if (build > 0 && build < 22000)
+                c.Add("Sistema", Nivel.Info, Impacto.Nenhum, "Windows 10 — sem suporte da Microsoft desde 14/10/2025",
+                    "Não muda o FPS, mas o Windows 10 não recebe mais correções de segurança (exceto com o programa pago ESU). Alguns jogos e anti-cheats novos começam a exigir Windows 11.");
         }
+
+        /// <summary>Extrai fabricante e geração do nome do processador.</summary>
+        static void ClassificarCpu(Contexto c)
+        {
+            string n = c.CpuNome;
+            c.CpuIntel = n.IndexOf("Intel", StringComparison.OrdinalIgnoreCase) >= 0;
+            c.CpuAmd = n.IndexOf("AMD", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (c.CpuIntel)
+            {
+                if (Regex.IsMatch(n, @"Core\(TM\) Ultra|Core Ultra", RegexOptions.IgnoreCase)) c.CpuGeracao = 15;
+                else
+                {
+                    var m = Regex.Match(n, @"i[3579]-(\d{4,5})");
+                    if (m.Success)
+                    {
+                        string num = m.Groups[1].Value;
+                        c.CpuGeracao = num.Length == 5 ? int.Parse(num.Substring(0, 2)) : int.Parse(num.Substring(0, 1));
+                    }
+                    else if (Regex.IsMatch(n, @"Core\(TM\)2|Pentium|Celeron|Atom", RegexOptions.IgnoreCase) && !Regex.IsMatch(n, @"Gold|Silver|N\d{3}", RegexOptions.IgnoreCase))
+                        c.CpuGeracao = 1;
+                }
+                c.CpuAntiga = c.CpuGeracao > 0 && c.CpuGeracao <= 7;
+            }
+            else if (c.CpuAmd)
+            {
+                var m = Regex.Match(n, @"Ryzen\s+\d\s+(?:PRO\s+)?(\d)\d{3}", RegexOptions.IgnoreCase);
+                if (m.Success) c.CpuGeracao = int.Parse(m.Groups[1].Value);
+                bool preRyzen = Regex.IsMatch(n, @"\bFX-|\bA\d{1,2}-|Phenom|Athlon II|Athlon\(tm\) II", RegexOptions.IgnoreCase);
+                c.CpuAntiga = preRyzen || c.CpuGeracao == 1;
+            }
+        }
+
 
         // ------------------------------------------------------------------ RAM
         public static void Ram(Contexto c)
@@ -66,9 +120,14 @@ namespace OtimizaPC
                 var a = c.Add(area, Nivel.Info, Impacto.Nenhum, $"{mods.Count} pente(s) de memória");
                 a.Tabela = new List<string[]> { new[] { "Slot", "Tamanho", "Fabricante", "Modelo", "Velocidade de fábrica", "Rodando a" } };
                 foreach (var m in mods)
-                    a.Tabela.Add(new[] { Wmi.S(m, "DeviceLocator"), Fmt.GB(Wmi.D(m, "Capacity") / GB),
-                        Wmi.S(m, "Manufacturer").StartsWith("0x0000") ? "—" : Wmi.S(m, "Manufacturer"),
-                        Wmi.S(m, "PartNumber").Trim(), $"{Wmi.D(m, "Speed")} MT/s", $"{Wmi.D(m, "ConfiguredClockSpeed")} MT/s" });
+                {
+                    string fab = Wmi.S(m, "Manufacturer").Trim();
+                    if (Regex.IsMatch(fab, @"^(0x)?[0-9A-Fa-f]{4,}$") || fab.Equals("Undefined", StringComparison.OrdinalIgnoreCase)) fab = "não informado";
+                    double sp = Wmi.D(m, "Speed"), cf = Wmi.D(m, "ConfiguredClockSpeed");
+                    string part = Wmi.S(m, "PartNumber").Trim();
+                    a.Tabela.Add(new[] { Wmi.S(m, "DeviceLocator"), Fmt.GB(Wmi.D(m, "Capacity") / GB), fab,
+                        part.Length > 0 ? part : "não informado", sp > 0 ? $"{sp} MT/s" : "não informada", cf > 0 ? $"{cf} MT/s" : "?" });
+                }
             }
 
             // canal único
@@ -95,16 +154,56 @@ namespace OtimizaPC
                     doModelo = Math.Max(doModelo, int.Parse(x.Value));
             int esperado = Math.Max(doModelo, nominal);
 
+            bool? podeOc = MemoriaOcPermitida(c);
+            string notaPlaca = podeOc == false
+                ? $" Atenção: a placa-mãe ({c.PlacaMae}, chipset {c.Chipset}) não deixa a memória passar do padrão oficial do processador — acima disso o XMP não tem efeito."
+                : "";
+
             if (conf > 0 && esperado > conf + 100)
-                c.Add(area, Nivel.Problema, c.Notebook ? Impacto.Medio : Impacto.Alto, $"RAM rodando abaixo da velocidade: {conf} de {esperado} MT/s",
-                    $"Os pentes são feitos para {esperado} MT/s, mas estão rodando a {conf}. Isso acontece quando o perfil XMP/EXPO está desligado na BIOS (vem assim de fábrica). É FPS de graça, principalmente nos mínimos.",
+                c.Add(area, podeOc == false ? Nivel.Info : Nivel.Problema, c.Notebook || podeOc == false ? Impacto.Medio : Impacto.Alto,
+                    $"RAM rodando abaixo da velocidade: {conf} de {esperado} MT/s",
+                    $"Os pentes são feitos para {esperado} MT/s, mas estão rodando a {conf}. Isso acontece quando o perfil XMP/EXPO está desligado na BIOS (vem assim de fábrica). É FPS de graça, principalmente nos mínimos." + notaPlaca,
                     "Entrar na BIOS (tecla Del ou F2 ao ligar o PC) e ligar o XMP (Intel) ou EXPO/DOCP (AMD). É uma opção só: ligar, salvar e reiniciar. Isto não dá para fazer pelo Windows.");
-            else if (!c.Notebook && conf > 0 && ((tipo == 26 && conf <= 2666) || (tipo == 34 && conf <= 4800)))
+            else if (esperado == 0 && conf > 0)
+            {
+                if (tipo == 24 && conf >= 1600)
+                    c.Add(area, Nivel.Ok, Impacto.Nenhum, $"RAM DDR3 a {conf} MT/s (o máximo comum para DDR3)",
+                        "Os pentes não informam a velocidade de fábrica ao Windows. 1600 é o padrão da maioria dos pentes DDR3 e o máximo oficial dos processadores dessa época." + notaPlaca);
+                else
+                    c.Add(area, Nivel.Info, Impacto.Baixo, $"RAM a {conf} MT/s — os pentes não informam a velocidade de fábrica",
+                        "Sem esse dado não dá para saber se o XMP/EXPO está desligado." + notaPlaca,
+                        "Abra o CPU-Z (gratuito), aba SPD: mostra a velocidade de fábrica e se o pente tem perfil XMP.");
+            }
+            else if (!c.Notebook && conf > 0 && podeOc != false && ((tipo == 26 && conf <= 2666) || (tipo == 34 && conf <= 4800)))
                 c.Add(area, Nivel.Atencao, Impacto.Medio, $"RAM a {conf} MT/s — conferir o XMP/EXPO",
                     "Essa é a velocidade \"de segurança\" que a placa-mãe usa quando o XMP/EXPO está desligado. Se os pentes forem de 3200/3600 (DDR4) ou 6000 (DDR5), está sobrando desempenho.",
                     $"Confira a etiqueta do pente ou pesquise o modelo ({(partes.Length > 0 ? partes : "ver no slot")}). Se for mais rápido, ligue o XMP/EXPO na BIOS.");
             else if (conf > 0)
                 c.Add(area, Nivel.Ok, Impacto.Nenhum, $"RAM na velocidade certa ({conf} MT/s)");
+        }
+
+        /// <summary>
+        /// A placa-mãe deixa a memória passar do padrão oficial do processador?
+        /// Regra pelo chipset (confirme no site do fabricante): Intel Z sempre; Intel B/H só a partir da série 560/570;
+        /// AMD: todos menos A320. null = não deu para saber.
+        /// </summary>
+        static bool? MemoriaOcPermitida(Contexto c)
+        {
+            if (c.Notebook || c.Chipset.Length < 3) return null;
+            char l = c.Chipset[0];
+            int.TryParse(c.Chipset.Substring(1), out int num);
+            if (c.CpuIntel)
+            {
+                if (l == 'Z' || l == 'X') return true;
+                if (l == 'Q') return false;
+                if (l == 'B' || l == 'H') return num >= 560 && num % 100 != 10; // H510/H610/H810 não liberam
+            }
+            if (c.CpuAmd)
+            {
+                if (c.Chipset == "A320") return false;
+                return true;
+            }
+            return null;
         }
 
         // ------------------------------------------------------------------ Discos
@@ -144,8 +243,8 @@ namespace OtimizaPC
                         c.Add(area, Nivel.Problema, Impacto.Alto, $"Windows instalado em HD ({L}:)",
                             "HD comum é dezenas de vezes mais lento que SSD para abrir programas e carregar o jogo. É a troca que mais muda a sensação do PC.",
                             "Comprar um SSD (NVMe se a placa-mãe tiver slot M.2) e instalar o Windows e os jogos nele.");
-                    if (livre < 15 || livre / tot < 0.10)
-                        c.Add(area, Nivel.Problema, Impacto.Medio, $"Pouco espaço no {L}: ({Fmt.GB(livre)} livres)",
+                    if (livre < 15 || livre / tot < 0.12)
+                        c.Add(area, Nivel.Problema, Impacto.Medio, $"Pouco espaço no {L}: ({Fmt.GB(livre)} livres, {(tot - livre) / tot:P0} ocupado)",
                             "Com o disco do Windows quase cheio, atualizações falham, o arquivo de paginação não tem onde crescer e o SSD fica mais lento.",
                             "Deixe pelo menos 15–20% livre: Configurações → Sistema → Armazenamento → Recomendações de limpeza; mova jogos grandes para outro disco.");
                 }
@@ -174,8 +273,14 @@ namespace OtimizaPC
                     : $"{Wmi.S(s, "Name")} fixo {Wmi.D(s, "InitialSize"):0}–{Wmi.D(s, "MaximumSize"):0} MB"));
             c.Fato("Arquivo de paginação", $"{desc} — tamanho atual {alocado:0.0} GB");
 
-            int recMB = c.LivreC < 0 || c.LivreC >= 40 ? 16384 : 8192;
-            string como = $"Win + R → digite sysdm.cpl → aba Avançado → Desempenho: Configurações → aba Avançado → Memória virtual: Alterar → " +
+            // Espaço que sobra no C: depois de limpar o cache de shaders (deixando 10 GB)
+            double liberavel = c.CacheGB > 10 ? c.CacheGB - 10 : 0;
+            double livreApos = c.LivreC < 0 ? 999 : c.LivreC + liberavel;
+            int recMB = livreApos >= 40 ? 16384 : 8192;
+            string antes = liberavel >= 5 && c.LivreC >= 0 && c.LivreC < 80
+                ? $"ANTES, limpe o cache de shaders (veja a seção \"Cache de shaders\"): libera uns {liberavel:0} GB no C:, que hoje tem só {c.LivreC:0} GB livres. Depois: "
+                : "";
+            string como = antes + $"Win + R → digite sysdm.cpl → aba Avançado → Desempenho: Configurações → aba Avançado → Memória virtual: Alterar → " +
                           $"desmarque \"Gerenciar automaticamente\" → selecione o C: → Tamanho personalizado: inicial {recMB} e máximo {recMB} → Definir → OK → reinicie o PC.";
             const string porQue = "O limite de memória que os programas podem reservar é RAM + arquivo de paginação. Um jogo como o Overwatch reserva uns 12 GB sozinho. " +
                                   "Quando a soma de tudo encosta no limite, o Windows aumenta o arquivo NO MEIO DA PARTIDA: o sistema trava alguns segundos e o FPS despenca. " +
@@ -185,6 +290,10 @@ namespace OtimizaPC
             if (!auto && sets.Count == 0 && usos.Count == 0)
                 c.Add(area, Nivel.Problema, Impacto.Alto, "Arquivo de paginação DESLIGADO",
                     porQue + " Sem nenhum arquivo, quando a memória acaba o jogo simplesmente fecha (crash).", como);
+            else if (pico > limite)
+                c.Add(area, Nivel.Problema, Impacto.Alto, $"A memória estourou o limite e o Windows teve que aumentar o arquivo de paginação (pico de {pico:0.0} GB)",
+                    $"Desde que o PC ligou, os programas chegaram a reservar {pico:0.0} GB — mais do que o limite que existia na hora. O Windows aumentou o arquivo para caber " +
+                    $"(o limite hoje está em {limite:0.0} GB, mas ele encolhe de novo depois). É exatamente o momento da travada. " + porQue, como);
             else if (pct >= 0.90)
                 c.Add(area, Nivel.Problema, Impacto.Alto, $"A memória já chegou a {pct:P0} do limite desde que o PC ligou ({pico:0.0} de {limite:0.0} GB)",
                     porQue, como);

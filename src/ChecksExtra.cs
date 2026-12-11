@@ -94,8 +94,125 @@ namespace OtimizaPC
                     "Acima de ~83 °C a maioria das placas começa a reduzir o clock.",
                     "Limpar a poeira das ventoinhas e conferir a ventilação do gabinete.");
 
-            c.Add(area, Nivel.Info, Impacto.Nenhum, "Temperatura e uso medidos agora, fora do jogo",
-                "Para ver como a placa se comporta jogando, rode o programa de novo com o jogo aberto (no menu ou num treino).");
+            c.PcieGenMax = genMax; c.PcieLargura = wCur; c.PcieLarguraNativa = esperado;
+            if (!double.IsNaN(genMax) && genMax <= 3 && esperado <= 8 && !c.Notebook)
+                c.Add(area, Nivel.Info, Impacto.Medio, $"Placa de {esperado} pistas numa placa-mãe PCIe {genMax:0}.0 — metade da banda",
+                    $"Esta placa foi feita para PCIe 4.0 x{esperado}. Num slot PCIe {genMax:0}.0 ela roda com metade da velocidade de comunicação. No dia a dia quase não muda, mas QUANDO A MEMÓRIA DA PLACA ESTOURA (texturas no máximo) a queda de FPS é bem mais forte do que num PC novo.",
+                    "Evite estourar a VRAM: textura em Alta (não Ultra) com placa de 6–8 GB.");
+
+            // ---- Undervolt: só faz sentido avaliar com a placa trabalhando
+            bool carga = uso >= 70;
+            bool porEnergia = (razoes & 0x4) != 0, porCalor = (razoes & (0x20 | 0x40)) != 0;
+            const string comoUv = "Com o MSI Afterburner (Ctrl + F abre a curva): escolha um ponto de ~850–900 mV, puxe a frequência dele até o clock que a placa já atinge hoje, achate a curva à direita e aplique. " +
+                                  "Teste jogando 1–2 h; se o jogo fechar ou travar, suba 25 mV. Desfazer = botão Reset. Não estraga a placa (só baixa a tensão), mas exige teste.";
+            if (carga && (porEnergia || porCalor))
+                c.Add("Undervolt da placa de vídeo", Nivel.Info, Impacto.Medio,
+                    porCalor ? $"Undervolt recomendado: a placa está segurando por TEMPERATURA ({temp:0} °C)" : $"Undervolt recomendado: a placa está batendo no limite de ENERGIA ({draw:0} de {lim:0} W)",
+                    "Undervolt = fazer a placa trabalhar no mesmo clock com menos tensão. Como ela está limitada por " + (porCalor ? "calor" : "energia") +
+                    ", gastar menos por clock deixa o clock subir/ficar estável: costuma dar o mesmo FPS ou um pouco mais, com menos calor e barulho.", comoUv);
+            else if (carga)
+                c.Add("Undervolt da placa de vídeo", Nivel.Ok, Impacto.Nenhum, "Placa sem limitação de energia ou calor agora — undervolt seria só para baixar temperatura/barulho");
+            else
+                c.Add("Undervolt da placa de vídeo", Nivel.Info, Impacto.Nenhum, "Para saber se vale undervolt, rode com o jogo aberto",
+                    "A avaliação depende de ver a placa trabalhando: se ela bate no limite de energia ou de temperatura jogando, undervolt ajuda. Parada, não dá para saber.");
+
+            c.Add(area, Nivel.Info, Impacto.Nenhum, "Temperatura e uso medidos agora" + (carga ? " (placa em uso)" : ", com a placa parada"),
+                "Para ver como a placa se comporta jogando, rode o programa com o jogo aberto (no menu ou num treino).");
+
+            // ---- Resizable BAR: tamanho da janela BAR1 (256 MB = desligado)
+            c.BarMB = LerBar1MB();
+        }
+
+        static double LerBar1MB()
+        {
+            try
+            {
+                string exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "nvidia-smi.exe");
+                var psi = new ProcessStartInfo(exe, "-q -d MEMORY") { UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true };
+                using (var p = Process.Start(psi))
+                {
+                    string o = p.StandardOutput.ReadToEnd();
+                    p.WaitForExit(8000);
+                    var m = Regex.Match(o, @"BAR1 Memory Usage\s+Total\s*:\s*(\d+)\s*MiB");
+                    return m.Success ? double.Parse(m.Groups[1].Value) : -1;
+                }
+            }
+            catch { return -1; }
+        }
+
+        // ------------------------------------------------------------------ BIOS: o que dá para saber pelo Windows
+        public static void Bios(Contexto c)
+        {
+            const string area = "BIOS (o que dá para ver pelo Windows)";
+            var tab = new List<string[]> { new[] { "Recurso", "Neste PC", "Existe para esta placa/processador?", "Para que serve" } };
+
+            // Versão da BIOS
+            var bios = Wmi.Q("SELECT Manufacturer, SMBIOSBIOSVersion, ReleaseDate FROM Win32_BIOS").FirstOrDefault();
+            DateTime? dataBios = null;
+            if (bios != null)
+            {
+                try { dataBios = System.Management.ManagementDateTimeConverter.ToDateTime(Wmi.S(bios, "ReleaseDate")); } catch { }
+                tab.Add(new[] { "Versão da BIOS", $"{Wmi.S(bios, "SMBIOSBIOSVersion")}{(dataBios != null ? $" de {dataBios:dd/MM/yyyy}" : "")}", "—", "Atualizar traz correções, suporte a processadores novos e às vezes o Resizable BAR" });
+            }
+
+            // UEFI × Legacy
+            int fw = Native.TipoFirmware();
+            string fwTxt = fw == 2 ? "UEFI" : fw == 1 ? "Legacy/CSM (modo antigo)" : "?";
+            tab.Add(new[] { "Modo de inicialização", fwTxt, "—", "UEFI é necessário para Secure Boot e Resizable BAR" });
+
+            // Secure Boot
+            int? sb = Reg.Int(HKLM, @"SYSTEM\CurrentControlSet\Control\SecureBoot\State", "UEFISecureBootEnabled");
+            string sbTxt = fw != 2 ? "indisponível (precisa de UEFI)" : sb == 1 ? "ligado" : sb == 0 ? "desligado" : "?";
+            tab.Add(new[] { "Secure Boot", sbTxt, fw == 2 ? "sim" : "só depois de passar para UEFI", "Exigido por alguns anti-cheats (Valorant no Windows 11, Battlefield 6, Call of Duty recentes)" });
+
+            // Resizable BAR
+            string nomeGpu = c.GpuNome ?? "";
+            bool gpuNvidia = nomeGpu.IndexOf("nvidia", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool? gpuRebar = gpuNvidia ? Regex.IsMatch(nomeGpu, @"RTX\s*(30|40|50)\d\d", RegexOptions.IgnoreCase) : (bool?)null;
+            bool? platRebar = null;
+            if (c.CpuIntel && c.CpuGeracao > 0) platRebar = c.CpuGeracao >= 10;
+            else if (c.CpuAmd && c.CpuGeracao > 0) platRebar = c.CpuGeracao >= 3 && !(c.CpuGeracao == 3 && Regex.IsMatch(c.CpuNome, @"\d{4}G", RegexOptions.IgnoreCase));
+            string rebarTxt = c.BarMB > 300 ? "ligado" : c.BarMB > 0 ? "desligado" : "não deu para ler (só em placa NVIDIA)";
+            string rebarExiste = gpuRebar == false ? "não — a placa de vídeo não suporta (só RTX 30/40/50)"
+                : platRebar == false ? $"não — o processador/plataforma é antigo demais (precisa Intel 10ª geração+ ou Ryzen 3000+)"
+                : platRebar == true ? "sim (pode exigir atualizar a BIOS)" : "?";
+            tab.Add(new[] { "Resizable BAR", rebarTxt, rebarExiste, "Deixa o processador enxergar toda a memória da placa: 0–5% de FPS, mais em alguns jogos" });
+
+            // Memória acima do padrão (XMP/EXPO)
+            bool? oc = MemoriaOcPermitida(c);
+            tab.Add(new[] { "XMP/EXPO acima do padrão do processador", "veja a seção Memória RAM",
+                oc == true ? $"sim (chipset {c.Chipset})" : oc == false ? $"não — o chipset {c.Chipset} trava a memória no padrão do processador" : "?",
+                "Memória na velocidade de fábrica dos pentes" });
+
+            // Virtualização
+            var cs = Wmi.Q("SELECT HypervisorPresent FROM Win32_ComputerSystem").FirstOrDefault();
+            var pr = Wmi.Q("SELECT VirtualizationFirmwareEnabled FROM Win32_Processor").FirstOrDefault();
+            bool hv = cs != null && Wmi.S(cs, "HypervisorPresent") == "True";
+            bool vt = hv || (pr != null && Wmi.S(pr, "VirtualizationFirmwareEnabled") == "True");
+            tab.Add(new[] { "Virtualização (VT-x / SVM)", vt ? "ligada" : "desligada", "—", "Só importa para emuladores de Android, WSL e máquinas virtuais. Não muda FPS" });
+
+            c.Add(area, Nivel.Info, Impacto.Nenhum, "Resumo da BIOS",
+                "O Windows mostra só parte da BIOS. Coisas como curva das ventoinhas, PBO/overclock e limites de energia do processador não aparecem aqui.").Tabela = tab;
+
+            // Achados
+            if (c.BarMB > 0 && c.BarMB <= 300 && gpuRebar == true && platRebar == true && !c.Notebook)
+                c.Add(area, Nivel.Atencao, Impacto.Baixo, "Resizable BAR desligado, mas esta placa e este processador suportam",
+                    "É ganho pequeno (0–5% na maioria dos jogos), mas de graça." + (fw != 2 ? " Neste PC o Windows está em modo Legacy: antes é preciso converter o disco para GPT (mbr2gpt) e ligar UEFI — é um passo avançado, com risco se feito errado." : ""),
+                    $"Na BIOS da {(c.PlacaMae.Length > 0 ? c.PlacaMae : "placa-mãe")}: ligar \"Above 4G Decoding\" e \"Re-Size BAR Support\" (às vezes fica em PCI Subsystem Settings). Se não existir a opção, atualizar a BIOS pelo site do fabricante.");
+            else if (c.BarMB > 300)
+                c.Add(area, Nivel.Ok, Impacto.Nenhum, "Resizable BAR ligado");
+
+            var exigem = c.NomesJogos.Where(n => Regex.IsMatch(n, @"VALORANT|Battlefield.*6|Call of Duty", RegexOptions.IgnoreCase)).ToList();
+            if (sb != 1 && exigem.Count > 0)
+                c.Add(area, Nivel.Atencao, Impacto.Medio, $"Secure Boot {(fw == 2 ? "desligado" : "indisponível")} e há jogo que pode exigir ({string.Join(", ", exigem)})",
+                    "Esses jogos usam anti-cheat que pode recusar abrir sem Secure Boot (e TPM 2.0).",
+                    fw == 2 ? "Na BIOS: Boot → Secure Boot → Enabled (às vezes é preciso escolher \"Windows UEFI mode\" e restaurar as chaves de fábrica)."
+                            : "O Windows está em modo Legacy: precisa converter o disco para GPT (mbr2gpt) e ligar UEFI antes. Passo avançado.");
+
+            if (dataBios != null && (DateTime.Now - dataBios.Value).TotalDays > 4 * 365 && !c.Notebook && !c.CpuAntiga)
+                c.Add(area, Nivel.Info, Impacto.Baixo, $"BIOS de {dataBios:yyyy} — bem desatualizada",
+                    "Atualizações de BIOS trazem correções de estabilidade, memória e às vezes recursos novos como o Resizable BAR.",
+                    $"Procure \"{(c.PlacaMae.Length > 0 ? c.PlacaMae : "modelo da placa-mãe")} BIOS\" no site do fabricante. Siga as instruções dele (pen drive, sem desligar no meio).");
         }
 
         // ------------------------------------------------------------------ Segurança que custa FPS (VBS / integridade de memória)

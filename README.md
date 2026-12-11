@@ -22,6 +22,9 @@ Diagnóstico de desempenho para jogos, feito para mandar para os amigos. O progr
 | Segurança × FPS | VBS / integridade de memória (Win32_DeviceGuard) | custa 5–10% em alguns jogos; decisão do usuário |
 | Mouse/Discord/inicialização | aceleração do mouse, aceleração por hardware do Discord, inicialização rápida | |
 | Rede | cabo × Wi-Fi, ping/oscilação/perda até o roteador e até 1.1.1.1 | Wi-Fi instável; perda de pacotes |
+| BIOS | versão/data, UEFI × Legacy, Secure Boot, Resizable BAR (BAR1 do `nvidia-smi`), XMP permitido pelo chipset, virtualização — e se cada recurso EXISTE para aquela placa/CPU (regra por chipset/geração) | ReBAR desligado podendo ligar; Secure Boot faltando para Valorant/BF6/CoD |
+| Undervolt | placa em carga batendo no limite de energia ou de temperatura (event reasons) | recomenda undervolt (Afterburner) só quando faz sentido |
+| CPU antiga / placa-mãe | geração do processador pelo nome; modelo e chipset da placa-mãe | Intel ≤ 7ª geração / FX / Ryzen 1000 = gargalo; Windows 10 sem suporte |
 | **Uso agora** | barras: CPU (e quem usa), RAM, memória confirmada, GPU, VRAM, temperatura, energia, disco | rodar com o jogo aberto mostra o quanto ele exige |
 
 Bibliotecas avaliadas (12-11): o LibreHardwareMonitor **não** é usado porque o driver WinRing0 é acusado pelo Defender. O PresentMon fica para o modo "durante o jogo", o NvAPIWrapper para a fase 2 e o AMD ADLX para quando algum amigo tiver placa AMD.

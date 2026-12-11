@@ -174,6 +174,7 @@ namespace OtimizaPC
                 tab.Add(new[] { rot, Fmt.GB(t), cam });
             }
             c.Fato("Cache de shaders", Fmt.GB(total));
+            c.CacheGB = total;
             bool nvidia = (c.GpuNome ?? "").IndexOf("nvidia", StringComparison.OrdinalIgnoreCase) >= 0;
             string como = nvidia
                 ? "Painel de Controle da NVIDIA → Gerenciar configurações 3D → \"Tamanho do cache de shader\" → 10 GB. Depois, com os jogos fechados, apague o conteúdo da pasta NVIDIA\\DXCache (a 1ª partida depois pode engasgar um pouco enquanto o cache é refeito)."
@@ -399,6 +400,7 @@ namespace OtimizaPC
 
             jogos = jogos.GroupBy(j => j.pasta.TrimEnd('\\'), StringComparer.OrdinalIgnoreCase).Select(g => g.First()).OrderBy(j => j.nome).ToList();
             c.Fato("Jogos encontrados", jogos.Count.ToString());
+            c.NomesJogos.AddRange(jogos.Select(j => j.nome));
             if (jogos.Count == 0)
             {
                 c.Add(area, Nivel.Info, Impacto.Nenhum, "Nenhum jogo encontrado (Steam, Epic, Battle.net, Riot, EA, Ubisoft)");
@@ -443,9 +445,11 @@ namespace OtimizaPC
             int tex = I("TextureDetail"), cap = I("FrameRateCap"), reflex = I("ReflexMode");
             c.Fato("Overwatch", $"textura {(tex >= 0 && tex < qual.Length ? qual[tex] : "?")}, limite de FPS {cap}, Reflex {(reflex == 2 ? "Ligado + Boost" : reflex == 1 ? "Ligado" : reflex == 0 ? "Desligado" : "?")}");
 
-            if (tex >= 3 && c.VramGB > 0 && c.VramGB <= 6.5)
-                c.Add(area, Nivel.Atencao, Impacto.Medio, $"Textura em {qual[Math.Min(tex, 4)]} com placa de {c.VramGB:0} GB",
-                    "Textura no máximo enche a memória da placa de vídeo; quando estoura, o FPS cai de repente.",
+            bool pcieLento = c.PcieGenMax > 0 && c.PcieGenMax <= 3 && c.PcieLarguraNativa > 0 && c.PcieLarguraNativa <= 8;
+            if (tex >= 3 && c.VramGB > 0 && c.VramGB <= 8.5)
+                c.Add(area, Nivel.Atencao, pcieLento ? Impacto.Alto : Impacto.Medio, $"Textura em {qual[Math.Min(tex, 4)]} com placa de {c.VramGB:0} GB" + (pcieLento ? " em PCIe 3.0" : ""),
+                    "Textura no máximo enche a memória da placa de vídeo; quando estoura, o FPS cai de repente." +
+                    (pcieLento ? $" Neste PC é pior: a placa está em PCIe {c.PcieGenMax:0}.0 x{c.PcieLarguraNativa}, então buscar o que não coube na placa é bem mais lento." : ""),
                     "Opções → Vídeo → Detalhe da textura → Alta.");
             else if (tex >= 0)
                 c.Add(area, Nivel.Ok, Impacto.Nenhum, $"Textura em {(tex < qual.Length ? qual[tex] : tex.ToString())} — compatível com a placa");

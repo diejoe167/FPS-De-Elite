@@ -36,6 +36,16 @@ namespace OtimizaPC
         public double VramGB;
         public bool TemDedicada;
         public int HzPrincipal;
+        public string CpuNome = "";
+        public bool CpuIntel, CpuAmd;
+        public int CpuGeracao = -1;   // Intel Core: 2..14 (Core Ultra = 15); AMD Ryzen: 1..9 (série)
+        public bool CpuAntiga;
+        public string PlacaMae = "", Chipset = "";
+        public double CacheGB = -1;
+        public double PcieGenMax, PcieLargura;
+        public int PcieLarguraNativa;
+        public double BarMB = -1;
+        public readonly List<string> NomesJogos = new List<string>();
 
         public Achado Add(string area, Nivel n, Impacto i, string titulo, string porQue = null, string como = null)
         {
@@ -153,6 +163,11 @@ namespace OtimizaPC
                             : PowerReadDCValueIndex(IntPtr.Zero, ref plano, ref s, ref k, out v);
             return r == 0 ? v : (uint?)null;
         }
+
+        // ---- Firmware: 1 = BIOS antiga (Legacy/CSM), 2 = UEFI
+        [DllImport("kernel32.dll")]
+        static extern bool GetFirmwareType(out int tipo);
+        public static int TipoFirmware() { try { return GetFirmwareType(out int t) ? t : 0; } catch { return 0; } }
 
         // ---- CPU total: duas leituras do GetSystemTimes
         [DllImport("kernel32.dll")]
