@@ -45,7 +45,17 @@ namespace OtimizaPC
         }
 
         public void Fato(string k, string v) => Fatos.Add(new KeyValuePair<string, string>(k, v));
+
+        /// <summary>Barras do painel "Uso agora" (pct 0–100; texto ao lado).</summary>
+        public readonly List<Medidor> Medidores = new List<Medidor>();
+        public void Medir(string rotulo, double pct, string texto) =>
+            Medidores.Add(new Medidor { Rotulo = rotulo, Pct = Math.Max(0, Math.Min(100, pct)), Texto = texto });
+
+        /// <summary>Saída do nvidia-smi (null se não houver placa NVIDIA).</summary>
+        public Dictionary<string, string> Nvidia;
     }
+
+    class Medidor { public string Rotulo; public double Pct; public string Texto; }
 
     static class Wmi
     {
@@ -117,7 +127,41 @@ namespace OtimizaPC
         [DllImport("kernel32.dll", SetLastError = true)]
         static extern bool K32GetPerformanceInfo(out PERFORMANCE_INFORMATION pi, uint cb);
 
-        public class Perf { public double CommitTotal, CommitLimit, CommitPeak, PhysTotal; }
+        public class Perf { public double CommitTotal, CommitLimit, CommitPeak, PhysTotal, PhysAvail; }
+
+        // ---- Energia: valor EFETIVO das configurações (inclui os padrões, que o registro não guarda)
+        [DllImport("powrprof.dll")]
+        static extern uint PowerGetActiveScheme(IntPtr root, out IntPtr scheme);
+        [DllImport("powrprof.dll")]
+        static extern uint PowerReadACValueIndex(IntPtr root, ref Guid scheme, ref Guid sub, ref Guid setting, out uint value);
+        [DllImport("powrprof.dll")]
+        static extern uint PowerReadDCValueIndex(IntPtr root, ref Guid scheme, ref Guid sub, ref Guid setting, out uint value);
+        [DllImport("kernel32.dll")]
+        static extern IntPtr LocalFree(IntPtr p);
+
+        public static Guid? PlanoAtivo()
+        {
+            if (PowerGetActiveScheme(IntPtr.Zero, out var p) != 0 || p == IntPtr.Zero) return null;
+            try { return (Guid)Marshal.PtrToStructure(p, typeof(Guid)); } finally { LocalFree(p); }
+        }
+
+        /// <summary>Lê uma configuração do plano (na tomada ou na bateria). null = não existe neste PC.</summary>
+        public static uint? Energia(Guid plano, string sub, string setting, bool tomada = true)
+        {
+            Guid s = new Guid(sub), k = new Guid(setting);
+            uint r = tomada ? PowerReadACValueIndex(IntPtr.Zero, ref plano, ref s, ref k, out var v)
+                            : PowerReadDCValueIndex(IntPtr.Zero, ref plano, ref s, ref k, out v);
+            return r == 0 ? v : (uint?)null;
+        }
+
+        // ---- CPU total: duas leituras do GetSystemTimes
+        [DllImport("kernel32.dll")]
+        static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+        public static (long idle, long total) TemposCpu()
+        {
+            GetSystemTimes(out var i, out var k, out var u);
+            return (i, k + u); // kernel já inclui o idle
+        }
 
         /// <summary>Memória confirmada (commit), em bytes. Não depende de contador de desempenho localizado.</summary>
         public static Perf Desempenho()
@@ -130,6 +174,7 @@ namespace OtimizaPC
                 CommitLimit = pi.CommitLimit.ToUInt64() * pg,
                 CommitPeak = pi.CommitPeak.ToUInt64() * pg,
                 PhysTotal = pi.PhysicalTotal.ToUInt64() * pg,
+                PhysAvail = pi.PhysicalAvailable.ToUInt64() * pg,
             };
         }
 

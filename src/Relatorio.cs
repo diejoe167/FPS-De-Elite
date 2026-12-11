@@ -49,10 +49,27 @@ main{max-width:1000px;margin:0 auto;padding:28px 20px 60px}h1{font-size:26px;mar
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--borda);vertical-align:top}th{color:var(--sub);font-weight:600}
 .fatos td:first-child{color:var(--sub);width:210px;white-space:nowrap}ol{padding-left:22px}ol li{margin:6px 0}.area{font-size:12px;color:var(--sub)}
 footer{margin-top:40px;color:var(--sub);font-size:12.5px}
+.medidores{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin-bottom:6px}
+.med{background:var(--card);border:1px solid var(--borda);border-radius:10px;padding:10px 14px}.medtop{display:flex;justify-content:space-between;font-size:14px}
+.medtop b{font-size:18px}.barra{height:9px;background:#0b0d11;border-radius:5px;margin:6px 0;overflow:hidden}.barra i{display:block;height:100%;border-radius:5px}
+.medtxt{font-size:12.5px;color:var(--sub)}
 </style></head><body><main>");
 
             sb.Append($"<h1>Diagnóstico do PC para jogos</h1><div class='sub'>{E(Environment.MachineName)} · {DateTime.Now:dd/MM/yyyy HH:mm} · OtimizaPC {Program.Versao} · só leitura: nada foi alterado</div>");
             sb.Append($"<div class='placar'><div class='p1'><b>{nProb}</b>problemas</div><div class='p2'><b>{nAten}</b>pontos de atenção</div><div class='p3'><b>{nOk}</b>itens OK</div></div>");
+
+            if (c.Medidores.Count > 0)
+            {
+                sb.Append("<h2>Uso agora</h2><div class='medidores'>");
+                foreach (var m in c.Medidores)
+                {
+                    string cor = m.Pct >= 90 ? "var(--prob)" : m.Pct >= 75 ? "var(--aten)" : "var(--ok)";
+                    sb.Append($"<div class='med'><div class='medtop'><span>{E(m.Rotulo)}</span><b>{m.Pct:0}%</b></div>" +
+                              $"<div class='barra'><i style='width:{m.Pct.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)}%;background:{cor}'></i></div>" +
+                              $"<div class='medtxt'>{E(m.Texto)}</div></div>");
+                }
+                sb.Append("</div><div class='sub'>Foto do momento em que o programa rodou. Com o jogo aberto, os números mostram o quanto o jogo exige do PC.</div>");
+            }
 
             sb.Append("<h2>O que mais vale a pena (em ordem de impacto)</h2>");
             if (pendentes.Count == 0) sb.Append("<p>Nada importante para mexer. O PC está bem configurado. 🎉</p>");

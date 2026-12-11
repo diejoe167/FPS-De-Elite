@@ -14,7 +14,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Product>OtimizaPC</Product>
     <Description>Diagnóstico de desempenho para jogos (só leitura)</Description>
     <Copyright>Diego</Copyright>

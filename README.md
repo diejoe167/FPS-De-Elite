@@ -17,6 +17,14 @@ Diagnóstico de desempenho para jogos, feito para mandar para os amigos. O progr
 | Inicialização / processos | o que abre com o Windows, overlays e programas pesados abertos | |
 | Jogos | Steam, Epic, Battle.net, Riot, EA, Ubisoft e em que disco estão | jogo em HD |
 | Overwatch | textura × VRAM, limite de FPS × Hz, Reflex, buffer triplo | |
+| Energia (API `powrprof`) | valor EFETIVO de: estado mín./máx. da CPU, modo de turbo, núcleos estacionados, economia do PCIe, suspensão de USB | turbo desligado; PCIe em economia máxima |
+| Placa ao vivo (`nvidia-smi`) | temperatura, uso, energia × limite, motivo de limitação, largura do PCIe | placa em x4/mal encaixada; power limit baixado; segurando por calor |
+| Segurança × FPS | VBS / integridade de memória (Win32_DeviceGuard) | custa 5–10% em alguns jogos; decisão do usuário |
+| Mouse/Discord/inicialização | aceleração do mouse, aceleração por hardware do Discord, inicialização rápida | |
+| Rede | cabo × Wi-Fi, ping/oscilação/perda até o roteador e até 1.1.1.1 | Wi-Fi instável; perda de pacotes |
+| **Uso agora** | barras: CPU (e quem usa), RAM, memória confirmada, GPU, VRAM, temperatura, energia, disco | rodar com o jogo aberto mostra o quanto ele exige |
+
+Bibliotecas avaliadas (12-11): o LibreHardwareMonitor **não** é usado porque o driver WinRing0 é acusado pelo Defender. O PresentMon fica para o modo "durante o jogo", o NvAPIWrapper para a fase 2 e o AMD ADLX para quando algum amigo tiver placa AMD.
 
 Itens que o programa **não** coloca, de propósito (placebo ou risco no PC dos outros): desligar SmartScreen ou Windows Update, ajustes de rede TCP, `disabledynamictick`, matar processos à força.
 

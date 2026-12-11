@@ -46,17 +46,55 @@ namespace OtimizaPC
                     "O Windows segura a CPU para economizar.",
                     "Configurações → Sistema → Energia (e bateria) → Modo de energia → \"Melhor desempenho\".");
 
-            // Estado máximo do processador (só existe no registro quando foi alterado; o padrão é 100%)
-            string proc = $@"{raiz}\{ativo}\54533251-82be-4824-96c1-47b60b740d00\bc5038f7-23e0-4960-96da-33abaf5935ec";
-            int? ac = Reg.Int(HKLM, proc, "ACSettingIndex"), dc = Reg.Int(HKLM, proc, "DCSettingIndex");
-            if (ac.HasValue && ac.Value < 100)
-                c.Add(area, Nivel.Problema, Impacto.Alto, $"CPU limitada a {ac}% mesmo na tomada",
+            // Valores EFETIVOS do plano pela API de energia (o registro só guarda o que foi alterado)
+            var plano = Native.PlanoAtivo();
+            if (plano == null) return;
+            var g = plano.Value;
+            const string PROC = "54533251-82be-4824-96c1-47b60b740d00";
+            const string caminhoAvancado = "Painel de Controle → Opções de Energia → Alterar configurações do plano → Alterar configurações de energia avançadas → ";
+            uint? max = Native.Energia(g, PROC, "bc5038f7-23e0-4960-96da-33abaf5935ec");
+            uint? min = Native.Energia(g, PROC, "893dee8e-2bef-41e0-89c6-b55d0929964c");
+            uint? turbo = Native.Energia(g, PROC, "be337238-0d82-4146-a960-4f3749d470c7");
+            uint? nucleos = Native.Energia(g, PROC, "0cc5b647-c1df-4637-891a-dec35c318583");
+            uint? pcie = Native.Energia(g, "501a4d13-42af-4429-9fd1-a8218c268e20", "ee12f906-d277-404b-b6da-e5fa1a576df5");
+            uint? usb = Native.Energia(g, "2a737441-1930-4402-8d77-b2bebba308a3", "48e6b7a6-50f5-4782-a5d4-53bb8f07e226");
+            uint? maxBat = Native.Energia(g, PROC, "bc5038f7-23e0-4960-96da-33abaf5935ec", tomada: false);
+
+            string[] turboNome = { "desligado", "ligado", "agressivo", "eficiente", "eficiente agressivo", "agressivo garantido", "eficiente agressivo garantido" };
+            var tab = new List<string[]> { new[] { "Configuração (na tomada)", "Valor", "Melhor para jogo" } };
+            if (max != null) tab.Add(new[] { "Estado máximo do processador", $"{max}%", "100%" });
+            if (min != null) tab.Add(new[] { "Estado mínimo do processador", $"{min}%", "5% já serve (100% só gasta mais energia)" });
+            if (turbo != null) tab.Add(new[] { "Modo de turbo da CPU", turbo < turboNome.Length ? turboNome[turbo.Value] : turbo.ToString(), "ligado ou agressivo" });
+            if (nucleos != null) tab.Add(new[] { "Núcleos sempre acordados (anti-estacionamento)", $"{nucleos}%", "100% em desktop (efeito pequeno nas CPUs atuais)" });
+            if (pcie != null) tab.Add(new[] { "Economia de energia do PCIe", pcie == 0 ? "desligada" : pcie == 1 ? "moderada" : "máxima", "desligada" });
+            if (usb != null) tab.Add(new[] { "Suspensão seletiva de USB", usb == 0 ? "desligada" : "ligada", "desligada (se o mouse/headset dá micro-travadas)" });
+            c.Add(area, Nivel.Info, Impacto.Nenhum, $"Configurações do plano \"{nome}\"").Tabela = tab;
+
+            if (max != null && max < 100)
+                c.Add(area, Nivel.Problema, Impacto.Alto, $"CPU limitada a {max}% mesmo na tomada",
                     "O \"estado máximo do processador\" está abaixo de 100%: a CPU nunca chega no turbo. Em notebook isso às vezes vem de fábrica ou de app de \"economia\".",
-                    "Painel de Controle → Opções de Energia → Alterar configurações do plano → Alterar configurações de energia avançadas → Gerenciamento de energia do processador → Estado máximo do processador → Na tomada: 100%.");
-            else
-                c.Add(area, Nivel.Ok, Impacto.Nenhum, $"CPU liberada até 100% na tomada (plano {nome})");
-            if (c.Notebook && dc.HasValue && dc.Value < 100)
-                c.Add(area, Nivel.Info, Impacto.Nenhum, $"Na bateria a CPU vai até {dc}%", "Normal para economizar bateria — mais um motivo para jogar na tomada.");
+                    caminhoAvancado + "Gerenciamento de energia do processador → Estado máximo do processador → Na tomada: 100%.");
+            else if (max != null)
+                c.Add(area, Nivel.Ok, Impacto.Nenhum, "CPU liberada até 100% na tomada");
+
+            if (turbo == 0)
+                c.Add(area, Nivel.Problema, Impacto.Alto, "Turbo da CPU DESLIGADO",
+                    "Com o turbo desligado a CPU fica presa na frequência base (às vezes metade da máxima). Em jogo isso é muito FPS perdido.",
+                    "Esta opção costuma estar escondida. No PowerShell como administrador: powercfg -attributes SUB_PROCESSOR PERFBOOSTMODE -ATTRIB_HIDE e depois " +
+                    caminhoAvancado + "Gerenciamento de energia do processador → Modo de aumento de desempenho do processador → Agressivo.");
+            else if (turbo != null)
+                c.Add(area, Nivel.Ok, Impacto.Nenhum, $"Turbo da CPU {turboNome[Math.Min(turbo.Value, (uint)turboNome.Length - 1)]}");
+
+            if (!c.Notebook && pcie == 2)
+                c.Add(area, Nivel.Atencao, Impacto.Baixo, "Economia de energia do PCIe no máximo",
+                    "A placa de vídeo e o SSD NVMe podem demorar a \"acordar\" e dar pequenos engasgos.",
+                    caminhoAvancado + "PCI Express → Gerenciamento de energia do estado de link → Desativado.");
+            if (usb == 1)
+                c.Add(area, Nivel.Info, Impacto.Baixo, "Suspensão seletiva de USB ligada",
+                    "Normal. Só vale desligar se o mouse ou o headset tiverem micro-travadas ou desconectarem sozinhos.",
+                    caminhoAvancado + "Configurações de USB → Configuração de suspensão seletiva de USB → Desabilitado.");
+            if (c.Notebook && maxBat != null && maxBat < 100)
+                c.Add(area, Nivel.Info, Impacto.Nenhum, $"Na bateria a CPU vai até {maxBat}%", "Normal para economizar bateria — mais um motivo para jogar na tomada.");
         }
 
         // ------------------------------------------------------------------ Ajustes de jogo do Windows

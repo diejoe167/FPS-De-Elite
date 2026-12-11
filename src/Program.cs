@@ -8,7 +8,7 @@ namespace OtimizaPC
 {
     static class Program
     {
-        public const string Versao = "0.1.0";
+        public const string Versao = "0.2.0";
 
         /// <summary>
         /// Uso: OtimizaPC.exe [--saida &lt;pasta&gt;] [--sem-abrir]
@@ -37,14 +37,19 @@ namespace OtimizaPC
                 ("discos", Checks.Discos),
                 ("arquivo de paginação", Checks.Paginacao),
                 ("placa de vídeo", Checks.Gpu),
+                ("placa de vídeo ao vivo", Checks.GpuAoVivo),
                 ("monitores", Checks.Monitores),
                 ("energia", Checks.Energia),
                 ("ajustes de jogo do Windows", Checks.AjustesWindows),
+                ("segurança × desempenho", Checks.Seguranca),
+                ("mouse, Discord e inicialização", Checks.Perifericos),
                 ("cache de shaders", Checks.CacheShaders),
                 ("inicialização", Checks.Inicializacao),
                 ("programas abertos", Checks.Processos),
                 ("jogos instalados", Checks.Jogos),
                 ("Overwatch", Checks.Overwatch),
+                ("internet (teste de ping)", Checks.Rede),
+                ("uso agora", Checks.UsoAgora),
             };
 
             foreach (var (nome, fn) in etapas)
