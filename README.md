@@ -1,0 +1,37 @@
+# OtimizaPC
+
+Diagnóstico de desempenho para jogos, feito para mandar para os amigos. O programa **só lê** o PC: não pede administrador e não muda nada. No fim, gera um relatório HTML na Área de Trabalho e abre no navegador.
+
+## Fase 1: diagnóstico (só leitura)
+
+| Área | O que olha | Por que importa |
+|---|---|---|
+| Memória RAM | quantidade, nº de pentes, velocidade de fábrica × velocidade real | 1 pente só = canal único (−10 a 30% FPS); XMP/EXPO desligado |
+| Arquivo de paginação | automático/fixo, tamanho, limite e pico de memória confirmada | limite estourando = o Windows aumenta o arquivo no meio da partida (travada) |
+| Discos | SSD NVMe / SSD / HD, espaço livre | Windows ou jogo em HD; C: quase cheio |
+| Placa de vídeo | modelo, VRAM real (registro), idade do driver | driver velho; notebook com 2 GPUs |
+| Monitores | Hz atual × máximo, placa em que o cabo está ligado | monitor de 144+ Hz rodando a 60; cabo na placa-mãe |
+| Energia | plano, modo de energia, estado máximo do processador | CPU capada (ex.: 70%) |
+| Ajustes do Windows | HAGS, otimizações para jogos em janela, Modo de Jogo, gravação do Xbox, caixinha de tela cheia | |
+| Cache de shaders | tamanho do NVIDIA/AMD/D3D cache | cresce sem limite e ocupa o SSD |
+| Inicialização / processos | o que abre com o Windows, overlays e programas pesados abertos | |
+| Jogos | Steam, Epic, Battle.net, Riot, EA, Ubisoft e em que disco estão | jogo em HD |
+| Overwatch | textura × VRAM, limite de FPS × Hz, Reflex, buffer triplo | |
+
+Itens que o programa **não** coloca, de propósito (placebo ou risco no PC dos outros): desligar SmartScreen ou Windows Update, ajustes de rede TCP, `disabledynamictick`, matar processos à força.
+
+## Fase 2 (a fazer)
+
+Botões para aplicar o que der para fazer pelo Windows (arquivo de paginação, Hz, plano de energia, gravação do Xbox, cache…), com ponto de restauração e "Desfazer tudo".
+
+## Compilar
+
+Precisa do .NET SDK 8 (o alvo é o .NET Framework 4.8, que já vem no Windows 10/11, então o .exe tem ~80 KB e não exige instalar nada).
+
+```
+Gerar EXE.bat
+```
+
+Gera `C:\dev\_saidas\OtimizaPC\OtimizaPC.exe`. Opções de linha de comando: `--saida <pasta>` e `--sem-abrir`.
+
+Como o .exe não tem assinatura digital, o Windows mostra "O Windows protegeu o computador". Para rodar, clique em **Mais informações → Executar assim mesmo**.
