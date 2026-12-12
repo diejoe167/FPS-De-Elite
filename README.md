@@ -36,9 +36,27 @@ Bibliotecas avaliadas (12-11): o LibreHardwareMonitor **não** é usado porque o
 
 Itens que o programa **não** coloca, de propósito (placebo ou risco no PC dos outros): desligar SmartScreen ou Windows Update, ajustes de rede TCP, `disabledynamictick`, matar processos à força.
 
-## Fase 2 (a fazer)
+## Fase 2: ajustes com desfazer (v0.6.0)
 
-Botões para aplicar o que der para fazer pelo Windows (arquivo de paginação, Hz, plano de energia, gravação do Xbox, cache…), com ponto de restauração e "Desfazer tudo".
+No fim do diagnóstico o programa pergunta se a pessoa quer aplicar os ajustes (digitar **A**). Aí ele abre a si mesmo como administrador (UAC) na janela **"Ajustes recomendados"** (`--ajustes`): uma lista com caixas de marcar, mostrando "Agora → Vai ficar" e a explicação de cada item.
+
+- **Aplicar selecionados** cria um ponto de restauração do Windows. Antes de cada item, guarda o valor antigo em `%LOCALAPPDATA%\OtimizaPC\backup_ajustes.txt`; só guarda a 1ª vez, então o desfazer volta ao original. Depois aplica e confere se mudou.
+- **Desfazer tudo** volta cada item, do último para o primeiro, e apaga o backup.
+- Vêm marcados só os ajustes seguros. Os que mudam o jeito de usar o PC (inicialização, paginação, captura do Xbox, efeitos visuais, USB) ficam para a pessoa marcar.
+
+| Grupo | Ajustes |
+|---|---|
+| Energia | plano Alto desempenho (cria a partir do modelo do Windows se estiver escondido), estado mínimo da CPU 100%, PCIe sem economia, suspensão de USB |
+| Windows e jogos | Modo de Jogo, gravação em segundo plano do Xbox, captura do Xbox, agendamento "Programas (38)", otimizações para jogos em janela (Win11), efeitos visuais como os do Diego |
+| Memória | paginação fixa 16 GB (só com RAM ≤ 16 GB e ≥ 20 GB livres; vale depois de reiniciar) |
+| Monitor | Hz máximo na resolução atual, por monitor |
+| Mouse | desligar a aceleração |
+| Overwatch e jogos | placa "Alto desempenho" por jogo (só com duas placas), "desabilitar otimizações de tela cheia" (só em tela cheia), textura Ultra/Épica → Alta (com VRAM ≤ 8 GB e o jogo fechado) |
+| Limpeza | apagar o cache de shaders (> 10 GB; sem desfazer, ele se refaz) |
+| Microfone | ativar microfone desativado, definir como padrão o que captou no teste (ou trocar a Mixagem estéreo), tirar o mudo, volume < 30% → 80%, liberar a permissão de privacidade |
+| Inicialização | não abrir cada programa com o Windows (igual ao Gerenciador de Tarefas; antivírus e drivers de áudio/vídeo ficam fora) |
+
+Linha de comando, para testar: `--ajustes --listar`, `--ajustes --aplicar id1,id2`, `--ajustes --desfazer`, `--mic <guid>`. Com `--sem-admin` não pede UAC, e os itens de administrador falham.
 
 ## Compilar
 

@@ -14,9 +14,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>0.5.0</Version>
+    <Version>0.6.0</Version>
     <Product>OtimizaPC</Product>
-    <Description>Diagnóstico de desempenho para jogos (só leitura)</Description>
+    <Description>Diagnóstico de desempenho para jogos + ajustes com desfazer</Description>
     <Copyright>Diego</Copyright>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <DebugType>none</DebugType>
@@ -25,6 +25,8 @@
   <ItemGroup>
     <Reference Include="System.Management" />
     <Reference Include="System.ServiceProcess" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
   </ItemGroup>
 
   <!-- Configurações do PC de referência (geradas pelo "Gerar EXE.bat", opção exportar-referencia) -->

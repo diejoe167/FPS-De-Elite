@@ -238,6 +238,7 @@ namespace OtimizaPC
             if (testados.Count > 0)
             {
                 var comSom = testados.Where(m => m.Pico >= 0.02f).OrderByDescending(m => m.Pico).ToList();
+                if (comSom.Count > 0) c.MicCaptou = comSom[0].Guid;
                 if (comSom.Count == 0)
                     c.Add(area, Nivel.Problema, Impacto.Alto, "No teste, NENHUM microfone captou som",
                         "O programa gravou 6 segundos de todos os microfones ativos e só veio silêncio. Se você falou durante o teste, o som não está chegando: plugue na entrada errada, fio/fone com defeito, mudo no próprio fone (botão ou chave no cabo) ou entrada da frente do gabinete parada. (Se você não falou no teste, rode de novo falando.)",
@@ -347,10 +348,10 @@ namespace OtimizaPC
         static byte[] ReadBytes(IntPtr p, int n) { var b = new byte[n]; Marshal.Copy(p, b, 0, n); return b; }
 
         // ---------------- COM do áudio do Windows (Core Audio)
-        [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumeratorCom { }
+        [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] internal class MMDeviceEnumeratorCom { }
 
         [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IMMDeviceEnumerator
+        internal interface IMMDeviceEnumerator
         {
             [PreserveSig] int EnumAudioEndpoints(int dataFlow, int stateMask, out IntPtr devices);
             [PreserveSig] int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice device);
@@ -358,7 +359,7 @@ namespace OtimizaPC
         }
 
         [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IMMDevice
+        internal interface IMMDevice
         {
             [PreserveSig] int Activate(ref Guid iid, int clsCtx, IntPtr activationParams, [MarshalAs(UnmanagedType.IUnknown)] out object iface);
             [PreserveSig] int OpenPropertyStore(int access, out IntPtr props);
@@ -367,7 +368,7 @@ namespace OtimizaPC
         }
 
         [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IAudioEndpointVolume
+        internal interface IAudioEndpointVolume
         {
             [PreserveSig] int RegisterControlChangeNotify(IntPtr notify);
             [PreserveSig] int UnregisterControlChangeNotify(IntPtr notify);

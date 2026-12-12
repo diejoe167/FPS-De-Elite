@@ -8,7 +8,7 @@ namespace OtimizaPC
 {
     static class Program
     {
-        public const string Versao = "0.5.0";
+        public const string Versao = "0.6.0";
 
         /// <summary>
         /// Uso: OtimizaPC.exe [--saida &lt;pasta&gt;] [--sem-abrir]
@@ -18,6 +18,9 @@ namespace OtimizaPC
         static int Main(string[] args)
         {
             try { Console.OutputEncoding = Encoding.UTF8; } catch { }
+
+            // Janela de ajustes (fase 2): pede administrador e aplica/desfaz o que for marcado
+            if (args.Contains("--ajustes")) return Ajustes.Rodar(args);
 
             // Modo do PC de referência: grava as configurações deste PC para embutir no .exe
             int iRef = Array.IndexOf(args, "--exportar-referencia");
@@ -94,10 +97,32 @@ namespace OtimizaPC
             {
                 try { Process.Start(arq); } catch { }
                 Console.WriteLine("\nO relatório abriu no navegador. Mande esse arquivo pra quem vai te ajudar.");
-                Console.WriteLine("Aperte Enter para fechar.");
-                Console.ReadLine();
+                Console.WriteLine();
+                Console.ForegroundColor = ConsoleColor.Cyan;
+                Console.WriteLine("Quer que o OtimizaPC aplique os ajustes sugeridos? Digite A e aperte Enter.");
+                Console.ResetColor();
+                Console.WriteLine("(Abre uma janela para você escolher o que mudar; o Windows vai pedir permissão de administrador.");
+                Console.WriteLine(" Tudo pode ser desfeito depois pela mesma janela.)");
+                Console.WriteLine("Só Enter fecha sem mudar nada.");
+                string resp = (Console.ReadLine() ?? "").Trim();
+                if (resp.Equals("A", StringComparison.OrdinalIgnoreCase)) AbrirAjustes(c.MicCaptou);
             }
             return 0;
+        }
+
+        /// <summary>Abre o próprio .exe em modo ajustes, como administrador (UAC).</summary>
+        static void AbrirAjustes(string mic)
+        {
+            try
+            {
+                string exe = Process.GetCurrentProcess().MainModule.FileName;
+                Process.Start(new ProcessStartInfo(exe, "--ajustes" + (string.IsNullOrEmpty(mic) ? "" : " --mic " + mic)) { UseShellExecute = true, Verb = "runas" });
+            }
+            catch
+            {
+                Console.WriteLine("Sem a permissão de administrador a janela de ajustes não abre. Nada foi alterado. Aperte Enter para fechar.");
+                Console.ReadLine();
+            }
         }
 
         static string Limpo(string s) => new string(s.Select(ch => char.IsLetterOrDigit(ch) || ch == '-' ? ch : '_').ToArray());
