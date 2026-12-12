@@ -8,7 +8,7 @@ namespace OtimizaPC
 {
     static class Program
     {
-        public const string Versao = "0.4.0";
+        public const string Versao = "0.4.1";
 
         /// <summary>
         /// Uso: OtimizaPC.exe [--saida &lt;pasta&gt;] [--sem-abrir]

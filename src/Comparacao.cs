@@ -13,6 +13,10 @@ namespace OtimizaPC
     class ItemConfig
     {
         public string Chave, Grupo, Rotulo, Valor, Como;
+        /// <summary>Valor usado na comparação (quando difere do que se mostra, ex.: FPS relativo ao monitor).</summary>
+        public string Cmp;
+        /// <summary>Se preenchido, o item é só informativo: não conta como igual/diferente (motivo).</summary>
+        public string Pessoal;
     }
 
     /// <summary>
@@ -28,8 +32,8 @@ namespace OtimizaPC
         public static List<ItemConfig> Ler()
         {
             var l = new List<ItemConfig>();
-            void Add(string chave, string grupo, string rotulo, string valor, string como) =>
-                l.Add(new ItemConfig { Chave = chave, Grupo = grupo, Rotulo = rotulo, Valor = valor, Como = como });
+            void Add(string chave, string grupo, string rotulo, string valor, string como, string cmp = null, string pessoal = null) =>
+                l.Add(new ItemConfig { Chave = chave, Grupo = grupo, Rotulo = rotulo, Valor = valor, Como = como, Cmp = cmp ?? valor, Pessoal = pessoal });
             string LD(bool ligado) => ligado ? "ligado" : "desligado";
 
             int.TryParse(Reg.Str(HKLM, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuild"), out int build);
@@ -50,7 +54,7 @@ namespace OtimizaPC
             if (build >= 22000)
                 Add("modo_energia", g1, "Modo de energia (Windows 11)",
                     ov == "ded574b5-45a0-4f42-8737-46345c09c238" ? "Melhor desempenho" : ov == "961cc777-2547-4f9d-8174-7d86181b8a7a" ? "Melhor eficiência energética" : "Equilibrado",
-                    "Configurações → Sistema → Energia → Modo de energia.");
+                    Win.ModoEnergia + ".");
             if (plano != null)
             {
                 var g = plano.Value;
@@ -67,14 +71,16 @@ namespace OtimizaPC
                 if ((v = Native.Energia(g, "501a4d13-42af-4429-9fd1-a8218c268e20", "ee12f906-d277-404b-b6da-e5fa1a576df5")) != null)
                     Add("pcie", g1, "Economia de energia do PCIe", v == 0 ? "desligada" : v == 1 ? "moderada" : "máxima", Avancado + "PCI Express → Gerenciamento de energia do estado de link.");
                 if ((v = Native.Energia(g, "2a737441-1930-4402-8d77-b2bebba308a3", "48e6b7a6-50f5-4782-a5d4-53bb8f07e226")) != null)
-                    Add("usb", g1, "Suspensão seletiva de USB", v == 0 ? "desligada" : "ligada", Avancado + "Configurações de USB → Configuração de suspensão seletiva de USB.");
+                    Add("usb", g1, "Suspensão seletiva de USB", v == 0 ? "desligada" : "ligada", Avancado + "Configurações de USB → Configuração de suspensão seletiva de USB.",
+                        pessoal: "só vale desligar se o mouse/headset der micro-travadas");
             }
             Add("hiberboot", g1, "Inicialização rápida", Reg.Int(HKLM, @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled") == 1 ? "ligada" : "desligada",
-                "Painel de Controle → Opções de Energia → Escolher a função dos botões de energia → Alterar configurações não disponíveis → \"Ligar inicialização rápida\".");
+                "Painel de Controle → Opções de Energia → Escolher a função dos botões de energia → Alterar configurações não disponíveis → \"Ligar inicialização rápida\".",
+                pessoal: "não muda FPS (só o tempo para ligar)");
 
             // ---------------- Gráficos e jogos do Windows
             const string g2 = "Gráficos e jogos do Windows";
-            const string telaGraf = "Configurações → Sistema → Tela → Gráficos → Alterar configurações gráficas padrão → ";
+            string telaGraf = Win.GraficosPadrao + " → ";
             int? hags = Reg.Int(HKLM, @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode");
             Add("hags", g2, "Agendamento de GPU acelerado por hardware (HAGS)", hags == 2 ? "ligado" : hags == 1 ? "desligado" : "padrão do Windows", telaGraf + "\"Agendamento de GPU acelerado por hardware\" → reiniciar.");
             string dx = Reg.Str(HKCU, @"Software\Microsoft\DirectX\UserGpuPreferences", "DirectXUserGlobalSettings") ?? "";
@@ -82,13 +88,14 @@ namespace OtimizaPC
                 telaGraf + "\"Otimizações para jogos em janela\".");
             Add("modo_jogo", g2, "Modo de Jogo", Reg.Int(HKCU, @"Software\Microsoft\GameBar", "AutoGameModeEnabled") == 0 ? "desligado" : "ligado", "Configurações → Jogos → Modo de Jogo.");
             Add("gravacao", g2, "Gravação em segundo plano do Xbox", Reg.Int(HKCU, @"Software\Microsoft\Windows\CurrentVersion\GameDVR", "HistoricalCaptureEnabled") == 1 ? "ligada" : "desligada",
-                "Configurações → Jogos → Capturas → \"Gravar o que aconteceu\".");
+                Win.Gravacao + ".");
             Add("gamedvr", g2, "Captura de jogo do Xbox (Game DVR)", Reg.Int(HKCU, @"System\GameConfigStore", "GameDVR_Enabled") == 0 ? "desligada" : "ligada",
-                "Configurações → Jogos → Capturas (ou Xbox Game Bar) → desligar a captura.");
+                Win.CapturaXbox + ".");
             var dg = Wmi.Q("SELECT SecurityServicesRunning FROM Win32_DeviceGuard", @"root\Microsoft\Windows\DeviceGuard").FirstOrDefault();
             if (dg != null)
                 Add("hvci", g2, "Integridade de memória (isolamento de núcleo)", (dg["SecurityServicesRunning"] as uint[] ?? new uint[0]).Contains(2u) ? "ligada" : "desligada",
-                    "Segurança do Windows → Segurança do dispositivo → Detalhes do isolamento de núcleo → Integridade de memória (troca segurança por FPS — decisão sua).");
+                    "Segurança do Windows → Segurança do dispositivo → Detalhes do isolamento de núcleo → Integridade de memória.",
+                    pessoal: "decisão de segurança: desligada ganha um pouco de FPS, ligada protege mais");
 
             // ---------------- Opções de desempenho (sysdm.cpl)
             const string g3 = "Opções de desempenho (efeitos visuais e processador)";
@@ -141,7 +148,7 @@ namespace OtimizaPC
             const string g5 = "Mouse e programas";
             string vel = Reg.Str(HKCU, @"Control Panel\Mouse", "MouseSpeed");
             Add("mouse", g5, "Aumentar a precisão do ponteiro (aceleração)", vel == "0" ? "desligada" : "ligada",
-                "Configurações → Bluetooth e dispositivos → Mouse → Configurações adicionais do mouse → Opções do ponteiro → \"Aumentar a precisão do ponteiro\".");
+                Win.Mouse + ".");
             string disc = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "discord", "settings.json");
             Add("discord", g5, "Aceleração por hardware do Discord",
                 !File.Exists(disc) ? "sem Discord" : Regex.IsMatch(File.ReadAllText(disc), "\"enableHardwareAcceleration\"\\s*:\\s*false") ? "desligada" : "ligada",
@@ -170,7 +177,7 @@ namespace OtimizaPC
                             if (m.Success) gp = m.Groups[1].Value == "2" ? "Alto desempenho" : m.Groups[1].Value == "1" ? "Economia de energia" : "Windows decide";
                         }
                 Add("ow_gpu", g6, "Placa escolhida para o Overwatch (Configurações → Gráficos)", gp,
-                    "Configurações → Sistema → Tela → Gráficos → Overwatch → Opções → \"Alto desempenho\" (só faz diferença com duas placas de vídeo).");
+                    Win.GpuDoJogo("o Overwatch") + " (só faz diferença com duas placas de vídeo).");
             }
             if (File.Exists(ini))
             {
@@ -188,7 +195,16 @@ namespace OtimizaPC
                 Add("ow_reflex", g6, "NVIDIA Reflex", G("ReflexMode") == "2" ? "Ligado + Boost" : G("ReflexMode") == "1" ? "Ligado" : G("ReflexMode") == "0" ? "Desligado" : "?", vid + "NVIDIA Reflex.");
                 Add("ow_triplo", g6, "Buffer triplo", G("TripleBufferingEnabled") == "1" ? "ligado" : "desligado", vid + "Buffer triplo.");
                 Add("ow_aniso", g6, "Filtro anisotrópico", G("MaxAnisotropy") is var a && a.Length > 0 ? $"{a}x" : "?", vid + "Qualidade da filtragem de textura.");
-                Add("ow_fps", g6, "Limite de FPS (depende do monitor)", G("FrameRateCap"), vid + "Limite de taxa de quadros (o ideal é perto do Hz do SEU monitor).");
+                int hz = HzPrincipal();
+                int.TryParse(G("FrameRateCap"), out int cap);
+                string rel = hz <= 0 ? G("FrameRateCap")
+                    : cap <= 0 ? "sem limite"
+                    : cap < hz - 1 ? "abaixo do Hz do monitor"
+                    : cap <= hz * 1.5 ? "perto do Hz do monitor"
+                    : "bem acima do Hz do monitor";
+                Add("ow_fps", g6, "Limite de FPS (comparado com o Hz de cada monitor)", hz > 0 ? $"{(cap > 0 ? cap.ToString() : "sem limite")} — monitor de {hz} Hz ({rel})" : G("FrameRateCap"),
+                    vid + "Limite de taxa de quadros. Acima do Hz do monitor = menos atraso; mas com processador fraco, limitar num valor que o PC segura estável deixa o jogo mais constante.",
+                    cmp: rel);
             }
             return l;
         }
@@ -199,11 +215,11 @@ namespace OtimizaPC
         public static void Exportar(string arquivo, string nome)
         {
             var linhas = new List<string> { $"#nome={nome}", $"#data={DateTime.Now:dd/MM/yyyy}", $"#pc={Environment.MachineName}" };
-            linhas.AddRange(Ler().Select(i => $"{i.Chave}\t{i.Valor}"));
+            linhas.AddRange(Ler().Select(i => $"{i.Chave}\t{i.Valor}\t{i.Cmp}"));
             File.WriteAllLines(arquivo, linhas, new UTF8Encoding(false));
         }
 
-        public static (string nome, string data, Dictionary<string, string> vals)? Embutida()
+        public static (string nome, string data, Dictionary<string, (string valor, string cmp)> vals)? Embutida()
         {
             using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(NomeRecurso))
             {
@@ -211,7 +227,7 @@ namespace OtimizaPC
                 using (var r = new StreamReader(s, Encoding.UTF8))
                 {
                     string nome = "referência", data = "";
-                    var d = new Dictionary<string, string>();
+                    var d = new Dictionary<string, (string, string)>();
                     string linha;
                     while ((linha = r.ReadLine()) != null)
                     {
@@ -219,14 +235,23 @@ namespace OtimizaPC
                         else if (linha.StartsWith("#data=")) data = linha.Substring(6);
                         else if (!linha.StartsWith("#") && linha.Contains('\t'))
                         {
-                            var p = linha.Split(new[] { '\t' }, 2);
-                            d[p[0]] = p[1];
+                            var p = linha.Split('\t');
+                            d[p[0]] = (p[1], p.Length > 2 ? p[2] : p[1]);
                         }
                     }
                     return (nome, data, d);
                 }
             }
         }
+
+        /// <summary>Hz atual do monitor principal (0 se não der para ler).</summary>
+        static int HzPrincipal()
+        {
+            var dm = Native.NovoDM();
+            return Native.EnumDisplaySettings(null, -1, ref dm) ? dm.dmDisplayFrequency : 0;
+        }
+
+        static bool NaoExiste(string v) => v == "sem Discord" || v.StartsWith("não existe");
 
         /// <summary>Monta a seção de comparação do relatório.</summary>
         public static void Comparar(Contexto c)
@@ -239,12 +264,13 @@ namespace OtimizaPC
             foreach (var i in Ler())
             {
                 if (!vals.TryGetValue(i.Chave, out var rv)) continue;
-                bool naoAplica = i.Valor.StartsWith("sem ") || rv.StartsWith("sem ") || i.Valor.StartsWith("não existe") || rv.StartsWith("não existe");
+                int estado = i.Pessoal != null ? 3
+                    : NaoExiste(i.Valor) || NaoExiste(rv.valor) ? 0
+                    : string.Equals(i.Cmp, rv.cmp, StringComparison.OrdinalIgnoreCase) ? 1 : 2;
                 c.Comparacao.Add(new LinhaComparacao
                 {
-                    Grupo = i.Grupo, Rotulo = i.Rotulo, Aqui = i.Valor, Referencia = rv,
-                    Estado = naoAplica ? 0 : string.Equals(i.Valor, rv, StringComparison.OrdinalIgnoreCase) ? 1 : 2,
-                    Como = i.Como,
+                    Grupo = i.Grupo, Rotulo = i.Rotulo, Aqui = i.Valor, Referencia = rv.valor,
+                    Estado = estado, Como = i.Como, Nota = i.Pessoal,
                 });
             }
         }
@@ -252,7 +278,7 @@ namespace OtimizaPC
 
     class LinhaComparacao
     {
-        public string Grupo, Rotulo, Aqui, Referencia, Como;
-        public int Estado; // 0 = não se aplica, 1 = igual, 2 = diferente
+        public string Grupo, Rotulo, Aqui, Referencia, Como, Nota;
+        public int Estado; // 0 = não existe num dos PCs, 1 = igual, 2 = diferente, 3 = só informativo (decisão pessoal)
     }
 }

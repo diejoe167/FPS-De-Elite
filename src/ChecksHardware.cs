@@ -384,7 +384,7 @@ namespace OtimizaPC
             if (c.Notebook && c.DuasGpus)
                 c.Add(area, Nivel.Info, Impacto.Medio, "Notebook com duas placas de vídeo",
                     "O Windows às vezes abre o jogo na placa integrada, que é bem mais fraca.",
-                    $"Configurações → Sistema → Tela → Gráficos → escolha o jogo → \"Alto desempenho\" ({c.GpuNome}).");
+                    $"{Win.GpuDoJogo()} ({c.GpuNome}).");
         }
 
         /// <summary>Win32_VideoController.AdapterRAM trava em 4 GB; o registro do driver tem o valor real.</summary>
@@ -446,7 +446,7 @@ namespace OtimizaPC
                 if (maxNaRes > cur.dmDisplayFrequency + 1)
                     c.Add(area, Nivel.Problema, Impacto.Alto, $"{nomeTela} está em {cur.dmDisplayFrequency} Hz, mas aguenta {maxNaRes} Hz",
                         $"O Windows muitas vezes deixa o monitor em 60 Hz mesmo ele sendo de 144/165/180 Hz. O jogo pode rodar a 300 FPS que você só VÊ {cur.dmDisplayFrequency} quadros por segundo.",
-                        $"Configurações → Sistema → Tela → (escolha o monitor) → Tela avançada → Escolher uma taxa de atualização → {maxNaRes} Hz.");
+                        Win.TaxaMonitor(maxNaRes) + ".");
                 else if (cur.dmDisplayFrequency >= 100)
                     c.Add(area, Nivel.Ok, Impacto.Nenhum, $"{nomeTela} na taxa máxima ({cur.dmDisplayFrequency} Hz)");
                 else

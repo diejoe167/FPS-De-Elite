@@ -55,7 +55,7 @@ footer{margin-top:40px;color:var(--sub);font-size:12.5px}
 .medtxt{font-size:12.5px;color:var(--sub)}
 h3.grupo{font-size:14.5px;margin:18px 0 0;color:#c9ceda}.comp td:first-child{width:42%}.comp tr.e2 td{background:#2a2312}
 .igual{color:var(--ok);font-weight:600}.dif{color:var(--aten);font-weight:700}.na{color:var(--sub)}
-.comp tr.como2 td{font-size:12.5px;color:#d9c48a;background:#1d1a10;padding-left:18px}
+.comp tr.nota td{font-size:12.5px;color:var(--sub);padding-left:18px}.comp tr.como2 td{font-size:12.5px;color:#d9c48a;background:#1d1a10;padding-left:18px}
 </style></head><body><main>");
 
             sb.Append($"<h1>Diagnóstico do PC para jogos</h1><div class='sub'>{E(Environment.MachineName)} · {DateTime.Now:dd/MM/yyyy HH:mm} · OtimizaPC {Program.Versao} · só leitura: nada foi alterado</div>");
@@ -85,17 +85,20 @@ h3.grupo{font-size:14.5px;margin:18px 0 0;color:#c9ceda}.comp td:first-child{wid
 
             if (c.Comparacao.Count > 0)
             {
-                int iguais = c.Comparacao.Count(l => l.Estado == 1), dif = c.Comparacao.Count(l => l.Estado == 2);
+                int iguais = c.Comparacao.Count(l => l.Estado == 1), dif = c.Comparacao.Count(l => l.Estado == 2), infos = c.Comparacao.Count(l => l.Estado == 3);
                 sb.Append($"<h2>Comparação com o PC do {E(c.RefNome)}</h2>");
-                sb.Append($"<div class='sub'>Configurações do PC do {E(c.RefNome)} de {E(c.RefData)}. <b>{iguais}</b> iguais, <b>{dif}</b> diferentes. " +
+                sb.Append($"<div class='sub'>Configurações do PC do {E(c.RefNome)} de {E(c.RefData)}. <b>{iguais}</b> iguais, <b>{dif}</b> diferentes, {infos} só informativos (decisão pessoal, não contam). " +
                           "Coisas que dependem do hardware (monitor, placa, memória) ficam nas seções de baixo. Diferente não quer dizer errado — mas é o que muda em relação ao PC de referência.</div>");
                 foreach (var g in c.Comparacao.GroupBy(l => l.Grupo))
                 {
                     sb.Append($"<h3 class='grupo'>{E(g.Key)}</h3><table class='comp'><tr><th>Configuração</th><th>Este PC</th><th>PC do {E(c.RefNome)}</th><th></th></tr>");
                     foreach (var l in g)
                     {
-                        string sinal = l.Estado == 1 ? "<span class='igual'>✔ igual</span>" : l.Estado == 2 ? "<span class='dif'>≠ diferente</span>" : "<span class='na'>—</span>";
+                        string sinal = l.Estado == 1 ? "<span class='igual'>✔ igual</span>" : l.Estado == 2 ? "<span class='dif'>≠ diferente</span>"
+                            : l.Estado == 3 ? "<span class='na'>ℹ informativo</span>" : "<span class='na'>— não existe nesse Windows</span>";
                         sb.Append($"<tr class='e{l.Estado}'><td>{E(l.Rotulo)}</td><td>{E(l.Aqui)}</td><td>{E(l.Referencia)}</td><td>{sinal}</td></tr>");
+                        if (l.Estado == 3 && !string.IsNullOrEmpty(l.Nota))
+                            sb.Append($"<tr class='nota'><td colspan='4'>{E(l.Nota)}</td></tr>");
                         if (l.Estado == 2 && !string.IsNullOrEmpty(l.Como))
                             sb.Append($"<tr class='como2'><td colspan='4'>Como mudar: {E(l.Como)}</td></tr>");
                     }

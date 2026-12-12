@@ -44,7 +44,7 @@ namespace OtimizaPC
             else if (modo == "Melhor eficiência energética")
                 c.Add(area, Nivel.Atencao, Impacto.Medio, "Modo de energia em \"Melhor eficiência energética\"",
                     "O Windows segura a CPU para economizar.",
-                    "Configurações → Sistema → Energia (e bateria) → Modo de energia → \"Melhor desempenho\".");
+                    Win.ModoEnergia + ".");
 
             // Valores EFETIVOS do plano pela API de energia (o registro só guarda o que foi alterado)
             var plano = Native.PlanoAtivo();
@@ -107,7 +107,7 @@ namespace OtimizaPC
             if (hags == 1 && Regex.IsMatch(c.GpuNome ?? "", @"RTX\s*(40|50)\d\d", RegexOptions.IgnoreCase))
                 c.Add(area, Nivel.Atencao, Impacto.Medio, "HAGS desligado numa RTX 40/50",
                     "O Frame Generation (DLSS 3/4) só funciona com o HAGS ligado.",
-                    "Configurações → Sistema → Tela → Gráficos → Alterar configurações gráficas padrão → ligar \"Agendamento de GPU acelerado por hardware\" → reiniciar.");
+                    Win.GraficosPadrao + " → ligar \"Agendamento de GPU acelerado por hardware\" → reiniciar.");
             else
                 c.Add(area, Nivel.Info, Impacto.Nenhum, $"HAGS (agendamento de GPU acelerado por hardware): {hs}",
                     "Muda pouco o FPS para um lado ou para o outro. Só é obrigatório para o Frame Generation das RTX 40/50.");
@@ -120,7 +120,7 @@ namespace OtimizaPC
             else
                 c.Add(area, Nivel.Atencao, Impacto.Baixo, "Otimizações para jogos em janela: não ligadas",
                     "Para quem joga em \"tela cheia em janela\"/sem bordas: reduz o atraso e libera G-Sync/FreeSync nesse modo.",
-                    "Configurações → Sistema → Tela → Gráficos → Alterar configurações gráficas padrão → ligar \"Otimizações para jogos em janela\".");
+                    Win.GraficosPadrao + " → ligar \"Otimizações para jogos em janela\".");
 
             int? sep = Reg.Int(HKLM, @"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation");
             if (sep != null && (sep.Value & 0x3) == 0)
@@ -138,7 +138,7 @@ namespace OtimizaPC
             if (Reg.Int(HKCU, @"Software\Microsoft\Windows\CurrentVersion\GameDVR", "HistoricalCaptureEnabled") == 1)
                 c.Add(area, Nivel.Problema, Impacto.Medio, "Gravação em segundo plano do Xbox ligada",
                     "O Windows fica gravando os últimos minutos do jogo o tempo todo — gasta placa de vídeo e disco.",
-                    "Configurações → Jogos → Capturas → desligar \"Gravar o que aconteceu\".");
+                    Win.Gravacao + " → desligar.");
             else
                 c.Add(area, Nivel.Ok, Impacto.Nenhum, "Gravação em segundo plano do Xbox desligada");
 

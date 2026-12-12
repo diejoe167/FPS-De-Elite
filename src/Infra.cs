@@ -232,6 +232,42 @@ namespace OtimizaPC
         public static DEVMODE NovoDM() { var d = new DEVMODE(); d.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE)); return d; }
     }
 
+    /// <summary>Versão do Windows e os caminhos das Configurações, que mudam entre o 10 e o 11.</summary>
+    static class Win
+    {
+        static int? _build;
+        public static int Build
+        {
+            get
+            {
+                if (_build == null)
+                {
+                    int.TryParse(Reg.Str(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuild"), out int b);
+                    _build = b;
+                }
+                return _build.Value;
+            }
+        }
+        public static bool Onze => Build == 0 || Build >= 22000;
+
+        /// <summary>Configurações → Sistema → Tela (11) / Vídeo (10) → página de gráficos.</summary>
+        public static string Graficos => Onze ? "Configurações → Sistema → Tela → Gráficos" : "Configurações → Sistema → Vídeo (ou Tela) → no fim da página, Configurações de gráficos";
+        /// <summary>Onde ficam o HAGS e as otimizações para jogos em janela.</summary>
+        public static string GraficosPadrao => Onze ? Graficos + " → Alterar configurações gráficas padrão" : Graficos;
+        /// <summary>Escolher a placa de um jogo.</summary>
+        public static string GpuDoJogo(string jogo = "o jogo") => Onze
+            ? $"{Graficos} → escolha {jogo} na lista (ou \"Procurar\" e aponte o .exe) → Opções → \"Alto desempenho\" → Salvar"
+            : $"{Graficos} → \"Aplicativo da área de trabalho\" → Procurar → aponte o .exe de {jogo} → Adicionar → Opções → \"Alto desempenho\" → Salvar";
+        public static string Mouse => (Onze ? "Configurações → Bluetooth e dispositivos → Mouse → Configurações adicionais do mouse" : "Configurações → Dispositivos → Mouse → Opções adicionais de mouse")
+            + " → Opções do ponteiro → \"Aumentar a precisão do ponteiro\"";
+        public static string Gravacao => Onze ? "Configurações → Jogos → Capturas → \"Gravar o que aconteceu\"" : "Configurações → Jogos → Capturas → \"Gravar em segundo plano enquanto estou jogando\"";
+        public static string CapturaXbox => Onze ? "Configurações → Jogos → Xbox Game Bar / Capturas → desligar" : "Configurações → Jogos → Xbox Game Bar → desligar";
+        public static string TaxaMonitor(int hz) => Onze
+            ? $"Configurações → Sistema → Tela → (escolha o monitor) → Tela avançada → Escolher uma taxa de atualização → {hz} Hz"
+            : $"Configurações → Sistema → Vídeo (ou Tela) → Configurações de vídeo avançadas → Propriedades do adaptador de vídeo → aba Monitor → Taxa de atualização → {hz} Hz";
+        public static string ModoEnergia => Onze ? "Configurações → Sistema → Energia (e bateria) → Modo de energia → \"Melhor desempenho\"" : "clique no ícone da bateria na barra de tarefas → arraste o controle para \"Melhor desempenho\"";
+    }
+
     static class Fmt
     {
         public static string Duracao(TimeSpan t)

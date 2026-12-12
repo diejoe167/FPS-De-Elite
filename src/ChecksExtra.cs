@@ -247,7 +247,7 @@ namespace OtimizaPC
             int altos = linhas.Count(l => l.pref == 2);
             c.Fato("Placa por jogo", $"{altos} de {linhas.Count} jogos em \"Alto desempenho\"" + (c.DuasGpus ? "" : " (com uma placa só, não faz diferença)"));
 
-            const string como = "Configurações → Sistema → Tela → Gráficos → escolha o jogo (ou \"Procurar\" e aponte o .exe) → Opções → \"Alto desempenho\" → Salvar.";
+            string como = Win.GpuDoJogo() + ".";
             var economia = linhas.Where(l => l.pref == 1).ToList();
             var semEscolha = linhas.Where(l => l.pref == 0).ToList();
 
@@ -305,7 +305,7 @@ namespace OtimizaPC
             if (vel == "1" || vel == "2")
                 c.Add(area, Nivel.Atencao, Impacto.Baixo, "\"Aumentar a precisão do ponteiro\" ligado (aceleração do mouse)",
                     "Com isso, o quanto a mira anda depende da VELOCIDADE do movimento, não só da distância — atrapalha a memória muscular em jogo de tiro. (Jogos com \"raw input\" ignoram, mas muitos não.)",
-                    "Configurações → Bluetooth e dispositivos → Mouse → Configurações adicionais do mouse → Opções do ponteiro → desmarcar \"Aumentar a precisão do ponteiro\".");
+                    Win.Mouse + " → desmarcar.");
             else if (vel == "0")
                 c.Add(area, Nivel.Ok, Impacto.Nenhum, "Aceleração do mouse desligada");
 
