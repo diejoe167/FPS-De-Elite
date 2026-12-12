@@ -28,6 +28,7 @@ Diagnóstico de desempenho para jogos, feito para mandar para os amigos. O progr
 | Placa por jogo | escolha de GPU por jogo (Configurações › Gráficos, `UserGpuPreferences`) | jogo em "Economia de energia" num PC com duas placas |
 | Opções de desempenho | agendamento do processador, efeitos visuais (sysdm.cpl) | agendamento em "Serviços em segundo plano" |
 | RAM cheia | RAM física ≥ 90% e quem mais usa | engasgo por paginação; fechar programas / 32 GB |
+| **Áudio e microfone** | serviços de áudio; drivers (fabricante/versão/data, genérico da Microsoft, dispositivo sem driver); microfones (ativo/desativado/nada plugado, padrão, volume, mudo); permissão de privacidade; **teste de 6 s** gravando todos os microfones ao mesmo tempo (Core Audio) | nenhum microfone / desativado / mudo / bloqueado; microfone que capta ≠ padrão; Mixagem estéreo como padrão |
 | **Comparação com o PC do Diego** | ~43 configurações (energia, gráficos do Windows, efeitos visuais, paginação, mouse, Discord, Overwatch) lado a lado com as do PC de referência, embutidas no .exe pelo `Gerar EXE.bat` (`--exportar-referencia`) | o que está diferente + como mudar |
 | **Uso agora** | barras: CPU (e quem usa), RAM, memória confirmada, GPU, VRAM, temperatura, energia, disco | rodar com o jogo aberto mostra o quanto ele exige |
 

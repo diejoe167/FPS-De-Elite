@@ -8,7 +8,7 @@ namespace OtimizaPC
 {
     static class Program
     {
-        public const string Versao = "0.4.1";
+        public const string Versao = "0.5.0";
 
         /// <summary>
         /// Uso: OtimizaPC.exe [--saida &lt;pasta&gt;] [--sem-abrir]
@@ -63,6 +63,7 @@ namespace OtimizaPC
                 ("Overwatch", Checks.Overwatch),
                 ("internet (teste de ping)", Checks.Rede),
                 ("uso agora", Checks.UsoAgora),
+                ("áudio e microfone (teste de 6 s)", Checks.Microfone),
                 ("comparação com o PC de referência", Comparacao.Comparar),
             };
 
