@@ -25,6 +25,10 @@ Diagnóstico de desempenho para jogos, feito para mandar para os amigos. O progr
 | BIOS | versão/data, UEFI × Legacy, Secure Boot, Resizable BAR (BAR1 do `nvidia-smi`), XMP permitido pelo chipset, virtualização — e se cada recurso EXISTE para aquela placa/CPU (regra por chipset/geração) | ReBAR desligado podendo ligar; Secure Boot faltando para Valorant/BF6/CoD |
 | Undervolt | placa em carga batendo no limite de energia ou de temperatura (event reasons) | recomenda undervolt (Afterburner) só quando faz sentido |
 | CPU antiga / placa-mãe | geração do processador pelo nome; modelo e chipset da placa-mãe | Intel ≤ 7ª geração / FX / Ryzen 1000 = gargalo; Windows 10 sem suporte |
+| Placa por jogo | escolha de GPU por jogo (Configurações › Gráficos, `UserGpuPreferences`) | jogo em "Economia de energia" num PC com duas placas |
+| Opções de desempenho | agendamento do processador, efeitos visuais (sysdm.cpl) | agendamento em "Serviços em segundo plano" |
+| RAM cheia | RAM física ≥ 90% e quem mais usa | engasgo por paginação; fechar programas / 32 GB |
+| **Comparação com o PC do Diego** | ~43 configurações (energia, gráficos do Windows, efeitos visuais, paginação, mouse, Discord, Overwatch) lado a lado com as do PC de referência, embutidas no .exe pelo `Gerar EXE.bat` (`--exportar-referencia`) | o que está diferente + como mudar |
 | **Uso agora** | barras: CPU (e quem usa), RAM, memória confirmada, GPU, VRAM, temperatura, energia, disco | rodar com o jogo aberto mostra o quanto ele exige |
 
 Bibliotecas avaliadas (12-11): o LibreHardwareMonitor **não** é usado porque o driver WinRing0 é acusado pelo Defender. O PresentMon fica para o modo "durante o jogo", o NvAPIWrapper para a fase 2 e o AMD ADLX para quando algum amigo tiver placa AMD.

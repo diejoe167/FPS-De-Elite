@@ -396,8 +396,9 @@ namespace OtimizaPC
             const string area = "Uso agora";
             // CPU: duas leituras com 1,5 s de intervalo, total e por programa
             var antes = new Dictionary<int, (string nome, TimeSpan cpu)>();
+            int eu = Process.GetCurrentProcess().Id;
             foreach (var p in Process.GetProcesses())
-                try { antes[p.Id] = (p.ProcessName, p.TotalProcessorTime); } catch { } finally { p.Dispose(); }
+                try { if (p.Id != eu) antes[p.Id] = (p.ProcessName, p.TotalProcessorTime); } catch { } finally { p.Dispose(); }
             var t0 = Native.TemposCpu();
             var sw = Stopwatch.StartNew();
             Thread.Sleep(1500);
@@ -424,6 +425,25 @@ namespace OtimizaPC
             var pf = Native.Desempenho();
             double usada = (pf.PhysTotal - pf.PhysAvail) / GB, total = pf.PhysTotal / GB;
             c.Medir("Memória RAM", usada / total * 100, $"{usada:0.0} de {total:0.0} GB");
+            if (usada / total >= 0.90)
+            {
+                // quem mais come RAM agora (fora o próprio programa)
+                var pesados = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+                foreach (var p in Process.GetProcesses())
+                    try
+                    {
+                        if (p.Id == eu || p.ProcessName == "Memory Compression") continue;
+                        pesados.TryGetValue(p.ProcessName, out var acc);
+                        pesados[p.ProcessName] = acc + p.WorkingSet64 / GB;
+                    }
+                    catch { }
+                    finally { p.Dispose(); }
+                string quem = string.Join(", ", pesados.OrderByDescending(kv => kv.Value).Take(5).Select(kv => $"{kv.Key} {kv.Value:0.0} GB"));
+                c.Add(area, Nivel.Problema, total <= 16.5 ? Impacto.Alto : Impacto.Medio, $"RAM física quase cheia: {usada:0.0} de {total:0.0} GB ({usada / total:P0})",
+                    $"Quando a RAM enche, o Windows passa a guardar parte da memória no SSD (arquivo de paginação), que é muito mais lento: aparecem engasgos, principalmente ao trocar de mapa/herói ou abrir o Alt+Tab. Quem mais usa agora: {quem}.",
+                    "Feche navegador, players de vídeo e launchers que não está usando antes de jogar, e tire da inicialização o que não precisa abrir sozinho." +
+                    (total <= 16.5 ? " Se a placa-mãe tiver slots livres, 32 GB (2 × 16 GB) resolve de vez — confira no manual quanto ela aceita." : ""));
+            }
             c.Medir("Memória confirmada", pf.CommitTotal / pf.CommitLimit * 100, $"{pf.CommitTotal / GB:0.0} de {pf.CommitLimit / GB:0.0} GB (limite = RAM + arquivo de paginação)");
 
             var d = c.Nvidia;

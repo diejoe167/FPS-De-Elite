@@ -3,3 +3,6 @@ obj/
 *.user
 .vs/
 Diagnostico_PC_*.html
+
+# gerado a cada build pelo Gerar EXE.bat (configuracoes do PC de referencia)
+src/referencia.txt

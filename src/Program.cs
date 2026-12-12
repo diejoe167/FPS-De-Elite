@@ -8,7 +8,7 @@ namespace OtimizaPC
 {
     static class Program
     {
-        public const string Versao = "0.3.1";
+        public const string Versao = "0.4.0";
 
         /// <summary>
         /// Uso: OtimizaPC.exe [--saida &lt;pasta&gt;] [--sem-abrir]
@@ -18,6 +18,17 @@ namespace OtimizaPC
         static int Main(string[] args)
         {
             try { Console.OutputEncoding = Encoding.UTF8; } catch { }
+
+            // Modo do PC de referência: grava as configurações deste PC para embutir no .exe
+            int iRef = Array.IndexOf(args, "--exportar-referencia");
+            if (iRef >= 0 && iRef + 1 < args.Length)
+            {
+                int iNome = Array.IndexOf(args, "--nome");
+                string nomeRef = iNome >= 0 && iNome + 1 < args.Length ? args[iNome + 1] : Environment.UserName;
+                Comparacao.Exportar(args[iRef + 1], nomeRef);
+                Console.WriteLine($"Referência ({nomeRef}) gravada em {args[iRef + 1]}");
+                return 0;
+            }
             Console.Title = "OtimizaPC — Diagnóstico";
             Console.WriteLine($"OtimizaPC {Versao} — diagnóstico do PC para jogos");
             Console.WriteLine("Só lê informações. Nada é alterado no seu computador.\n");
@@ -52,6 +63,7 @@ namespace OtimizaPC
                 ("Overwatch", Checks.Overwatch),
                 ("internet (teste de ping)", Checks.Rede),
                 ("uso agora", Checks.UsoAgora),
+                ("comparação com o PC de referência", Comparacao.Comparar),
             };
 
             foreach (var (nome, fn) in etapas)

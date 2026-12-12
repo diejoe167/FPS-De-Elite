@@ -113,12 +113,20 @@ namespace OtimizaPC
                     "Muda pouco o FPS para um lado ou para o outro. Só é obrigatório para o Frame Generation das RTX 40/50.");
 
             string dx = Reg.Str(HKCU, @"Software\Microsoft\DirectX\UserGpuPreferences", "DirectXUserGlobalSettings") ?? "";
-            if (dx.Contains("SwapEffectUpgradeEnable=1"))
+            int.TryParse(Reg.Str(HKLM, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuild"), out int build);
+            if (build > 0 && build < 22000) { } // a opção só existe no Windows 11
+            else if (dx.Contains("SwapEffectUpgradeEnable=1"))
                 c.Add(area, Nivel.Ok, Impacto.Nenhum, "Otimizações para jogos em janela: ligadas");
             else
                 c.Add(area, Nivel.Atencao, Impacto.Baixo, "Otimizações para jogos em janela: não ligadas",
                     "Para quem joga em \"tela cheia em janela\"/sem bordas: reduz o atraso e libera G-Sync/FreeSync nesse modo.",
                     "Configurações → Sistema → Tela → Gráficos → Alterar configurações gráficas padrão → ligar \"Otimizações para jogos em janela\".");
+
+            int? sep = Reg.Int(HKLM, @"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation");
+            if (sep != null && (sep.Value & 0x3) == 0)
+                c.Add(area, Nivel.Atencao, Impacto.Medio, "Agendamento do processador em \"Serviços em segundo plano\"",
+                    "Nesse modo o Windows dá a mesma prioridade às tarefas de fundo e ao programa que você está usando — o jogo perde para atualizações, antivírus etc.",
+                    "Win + R → sysdm.cpl → Avançado → Desempenho: Configurações → aba Avançado → Agendamento do processador → \"Programas\".");
 
             if (Reg.Int(HKCU, @"Software\Microsoft\GameBar", "AutoGameModeEnabled") == 0)
                 c.Add(area, Nivel.Atencao, Impacto.Baixo, "Modo de Jogo desligado",
@@ -287,10 +295,12 @@ namespace OtimizaPC
         {
             const string area = "Programas abertos agora";
             var mem = new Dictionary<string, (double gb, int n)>(StringComparer.OrdinalIgnoreCase);
+            int eu = Process.GetCurrentProcess().Id;
             foreach (var p in Process.GetProcesses())
             {
                 try
                 {
+                    if (p.Id == eu) continue;
                     string n = p.ProcessName;
                     if (n == "Idle" || n == "System" || n == "Memory Compression" || n == "Registry") continue;
                     double g = p.PrivateMemorySize64 / GB;

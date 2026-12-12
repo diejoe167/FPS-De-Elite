@@ -47,7 +47,9 @@ namespace OtimizaPC
         public double BarMB = -1;
         public readonly List<string> NomesJogos = new List<string>();
         public readonly List<KeyValuePair<string, string>> PastasJogos = new List<KeyValuePair<string, string>>(); // nome → pasta
-        public bool DuasGpus;   // dedicada + integrada ativas (notebook ou desktop com vídeo integrado ligado)
+        public bool DuasGpus;
+        public readonly List<LinhaComparacao> Comparacao = new List<LinhaComparacao>();
+        public string RefNome, RefData;   // dedicada + integrada ativas (notebook ou desktop com vídeo integrado ligado)
 
         public Achado Add(string area, Nivel n, Impacto i, string titulo, string porQue = null, string como = null)
         {
