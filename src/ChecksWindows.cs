@@ -401,6 +401,7 @@ namespace OtimizaPC
             jogos = jogos.GroupBy(j => j.pasta.TrimEnd('\\'), StringComparer.OrdinalIgnoreCase).Select(g => g.First()).OrderBy(j => j.nome).ToList();
             c.Fato("Jogos encontrados", jogos.Count.ToString());
             c.NomesJogos.AddRange(jogos.Select(j => j.nome));
+            c.PastasJogos.AddRange(jogos.Select(j => new KeyValuePair<string, string>(j.nome, j.pasta)));
             if (jogos.Count == 0)
             {
                 c.Add(area, Nivel.Info, Impacto.Nenhum, "Nenhum jogo encontrado (Steam, Epic, Battle.net, Riot, EA, Ubisoft)");

@@ -380,7 +380,8 @@ namespace OtimizaPC
                 c.Add(area, Nivel.Info, Impacto.Alto, "Sem placa de vídeo dedicada (só o vídeo integrado)",
                     "O vídeo integrado usa a própria RAM: aqui RAM em dual channel e com XMP fazem MUITA diferença no FPS.",
                     "Jogar em resolução/qualidade baixas; garantir 2 pentes de RAM.");
-            if (c.Notebook && c.TemDedicada && reais.Any(v => Integrada(Wmi.S(v, "Name"))))
+            c.DuasGpus = c.TemDedicada && reais.Any(v => Integrada(Wmi.S(v, "Name")));
+            if (c.Notebook && c.DuasGpus)
                 c.Add(area, Nivel.Info, Impacto.Medio, "Notebook com duas placas de vídeo",
                     "O Windows às vezes abre o jogo na placa integrada, que é bem mais fraca.",
                     $"Configurações → Sistema → Tela → Gráficos → escolha o jogo → \"Alto desempenho\" ({c.GpuNome}).");

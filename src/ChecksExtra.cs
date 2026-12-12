@@ -215,6 +215,68 @@ namespace OtimizaPC
                     $"Procure \"{(c.PlacaMae.Length > 0 ? c.PlacaMae : "modelo da placa-mãe")} BIOS\" no site do fabricante. Siga as instruções dele (pen drive, sem desligar no meio).");
         }
 
+        // ------------------------------------------------------------------ Placa de vídeo escolhida por jogo (Configurações → Gráficos)
+        public static void GpuPorJogo(Contexto c)
+        {
+            const string area = "Placa de vídeo por jogo";
+            // Cada linha: caminho do .exe = "GpuPreference=2;" (0 = Windows decide, 1 = economia, 2 = alto desempenho)
+            var prefs = new List<(string exe, int pref)>();
+            using (var k = Reg.Open(HKCU, @"Software\Microsoft\DirectX\UserGpuPreferences"))
+                if (k != null)
+                    foreach (var v in k.GetValueNames())
+                    {
+                        if (v.Equals("DirectXUserGlobalSettings", StringComparison.OrdinalIgnoreCase)) continue;
+                        var m = Regex.Match(k.GetValue(v) as string ?? "", @"GpuPreference=(\d)");
+                        prefs.Add((v, m.Success ? int.Parse(m.Groups[1].Value) : 0));
+                    }
+
+            string[] nomePref = { "Windows decide", "Economia de energia", "Alto desempenho" };
+            // Para cada jogo instalado, a escolha mais "fraca" entre os .exe dentro da pasta dele
+            var linhas = new List<(string jogo, string escolha, int pref)>();
+            foreach (var j in c.PastasJogos)
+            {
+                string pasta = j.Value.TrimEnd('\\') + "\\";
+                var dele = prefs.Where(p => p.exe.StartsWith(pasta, StringComparison.OrdinalIgnoreCase)).ToList();
+                if (dele.Count == 0) linhas.Add((j.Key, "sem escolha (Windows decide)", 0));
+                else
+                {
+                    int pior = dele.Any(p => p.pref == 1) ? 1 : dele.Max(p => p.pref);
+                    linhas.Add((j.Key, nomePref[Math.Min(pior, 2)], pior));
+                }
+            }
+            int altos = linhas.Count(l => l.pref == 2);
+            c.Fato("Placa por jogo", $"{altos} de {linhas.Count} jogos em \"Alto desempenho\"" + (c.DuasGpus ? "" : " (com uma placa só, não faz diferença)"));
+
+            const string como = "Configurações → Sistema → Tela → Gráficos → escolha o jogo (ou \"Procurar\" e aponte o .exe) → Opções → \"Alto desempenho\" → Salvar.";
+            var economia = linhas.Where(l => l.pref == 1).ToList();
+            var semEscolha = linhas.Where(l => l.pref == 0).ToList();
+
+            if (c.DuasGpus && economia.Count > 0)
+            {
+                var a = c.Add(area, Nivel.Problema, c.Notebook ? Impacto.Alto : Impacto.Medio, $"{economia.Count} jogo(s) forçados na placa INTEGRADA (\"Economia de energia\")",
+                    $"Estes jogos estão marcados para rodar no vídeo integrado do processador em vez da {c.GpuNome}. Rodam com uma fração do FPS.", como);
+                a.Tabela = new List<string[]> { new[] { "Jogo" } };
+                a.Tabela.AddRange(economia.Select(l => new[] { l.jogo }));
+            }
+            if (c.DuasGpus && semEscolha.Count > 0)
+            {
+                var a = c.Add(area, Nivel.Atencao, c.Notebook ? Impacto.Alto : Impacto.Medio, $"{semEscolha.Count} jogo(s) sem placa escolhida — o Windows pode abrir na integrada",
+                    $"Este PC tem duas placas de vídeo (a integrada e a {c.GpuNome}). Sem escolha, o Windows às vezes abre o jogo na integrada, que é bem mais fraca. Marcar \"Alto desempenho\" garante a placa certa.", como);
+                a.Tabela = new List<string[]> { new[] { "Jogo" } };
+                a.Tabela.AddRange(semEscolha.Select(l => new[] { l.jogo }));
+            }
+            if (c.DuasGpus && economia.Count == 0 && semEscolha.Count == 0 && linhas.Count > 0)
+                c.Add(area, Nivel.Ok, Impacto.Nenhum, "Todos os jogos encontrados estão em \"Alto desempenho\"");
+
+            if (!c.DuasGpus && linhas.Count > 0)
+            {
+                var a = c.Add(area, Nivel.Info, Impacto.Nenhum, $"{altos} de {linhas.Count} jogo(s) marcados em \"Alto desempenho\" — neste PC não faz diferença",
+                    $"Esta escolha só importa em PC com duas placas de vídeo (notebook, ou desktop com o vídeo integrado do processador ligado). Aqui o Windows só enxerga a {c.GpuNome}, então todo jogo já roda nela.");
+                a.Tabela = new List<string[]> { new[] { "Jogo", "Escolha" } };
+                a.Tabela.AddRange(linhas.OrderByDescending(l => l.pref).ThenBy(l => l.jogo).Select(l => new[] { l.jogo, l.escolha }));
+            }
+        }
+
         // ------------------------------------------------------------------ Segurança que custa FPS (VBS / integridade de memória)
         public static void Seguranca(Contexto c)
         {

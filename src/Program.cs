@@ -8,7 +8,7 @@ namespace OtimizaPC
 {
     static class Program
     {
-        public const string Versao = "0.3.0";
+        public const string Versao = "0.3.1";
 
         /// <summary>
         /// Uso: OtimizaPC.exe [--saida &lt;pasta&gt;] [--sem-abrir]
@@ -47,6 +47,7 @@ namespace OtimizaPC
                 ("inicialização", Checks.Inicializacao),
                 ("programas abertos", Checks.Processos),
                 ("jogos instalados", Checks.Jogos),
+                ("placa de vídeo por jogo", Checks.GpuPorJogo),
                 ("BIOS", Checks.Bios),
                 ("Overwatch", Checks.Overwatch),
                 ("internet (teste de ping)", Checks.Rede),
