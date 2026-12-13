@@ -234,7 +234,7 @@ namespace OtimizaPC
             a.Precisa = a.LerAtual() != a.Alvo; a.Marcado = false;
 
             const string prio = @"SYSTEM\CurrentControlSet\Control\PriorityControl";
-            a = PorRegistro(l, "agendamento", g, "Agendamento do processador: \"Programas\" (38, como o do Diego)",
+            a = PorRegistro(l, "agendamento", g, "Agendamento do processador: \"Programas\" (38, como no PC modelo)",
                 "Dá fatias de tempo do processador maiores para o programa que está na frente (o jogo) do que para os que rodam por trás.",
                 "Programas (38)", () =>
                 {
@@ -263,12 +263,12 @@ namespace OtimizaPC
             return string.Join(";", pares) + ";";
         }
 
-        // ---------------------------------------------------------------- Efeitos visuais (como os do Diego)
+        // ---------------------------------------------------------------- Efeitos visuais (como os do PC modelo)
         const string Desk = @"Control Panel\Desktop", Adv = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
 
         static void Efeitos(List<Ajuste> l)
         {
-            // Alvo = as configurações do PC do Diego (as mesmas chaves que a comparação lê)
+            // Alvo = as configurações do PC modelo (as mesmas chaves que a comparação lê)
             var alvo = new Dictionary<string, string>
             {
                 ["fx_minmax"] = "desligado", ["fx_barra"] = "desligado", ["fx_menus"] = "desligado", ["fx_combo"] = "desligado",
@@ -279,7 +279,7 @@ namespace OtimizaPC
             Func<string> ler = () =>
             {
                 int dif = Comparacao.Ler().Count(i => alvo.TryGetValue(i.Chave, out var v) && i.Valor != v);
-                return dif == 0 ? "como o do Diego" : $"{dif} efeito(s) diferente(s)";
+                return dif == 0 ? "como no PC modelo" : $"{dif} efeito(s) diferente(s)";
             };
             Func<string> mascara = () =>
             {
@@ -290,9 +290,9 @@ namespace OtimizaPC
                 m[2] = (byte)(m[2] & ~0x04);
                 return RegRaw.B(m);
             };
-            var a = PorRegistro(l, "efeitos", "Windows e jogos", "Efeitos visuais como os do Diego (sem animações e sombras)",
+            var a = PorRegistro(l, "efeitos", "Windows e jogos", "Efeitos visuais como os do PC modelo (sem animações e sombras)",
                 "Desliga animações de janelas, sombras e esmaecimentos, deixando só a suavização das fontes e o conteúdo da janela ao arrastar. Ganho pequeno, mas o Windows fica mais \"seco\" e rápido. Algumas mudanças só aparecem depois de reiniciar.",
-                "como o do Diego", ler,
+                "como no PC modelo", ler,
                 new[]
                 {
                     V(HKCU, @"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", RegRaw.D(3)),
@@ -351,7 +351,7 @@ namespace OtimizaPC
                 return $"fixo {soma} MB";
             };
             var a = PorRegistro(l, "paginacao", "Memória", $"Arquivo de paginação fixo em 16 GB no {disco}",
-                "Com pouca RAM, o jogo usa a paginação como \"reserva\" quando a memória da placa de vídeo enche. Em automático o Windows fica aumentando e diminuindo esse arquivo no meio do jogo (travadas) e pode não ter espaço suficiente. Fixo em 16 GB foi o que resolveu as quedas de FPS no PC do Diego. Ocupa 16 GB do disco. Vale depois de reiniciar.",
+                "Com pouca RAM, o jogo usa a paginação como \"reserva\" quando a memória da placa de vídeo enche. Em automático o Windows fica aumentando e diminuindo esse arquivo no meio do jogo (travadas) e pode não ter espaço suficiente. Fixo em 16 GB foi o que resolveu as quedas de FPS no PC modelo. Ocupa 16 GB do disco. Vale depois de reiniciar.",
                 "fixo 16384 MB", ler,
                 new[] { new ValorReg { H = HKLM, Caminho = mm, Nome = "PagingFiles", Novo = () => RegRaw.M($"{disco.ToLowerInvariant()}\\pagefile.sys 16384 16384") } });
             a.Reiniciar = true;

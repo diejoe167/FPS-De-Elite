@@ -22,7 +22,7 @@ namespace OtimizaPC
             // Janela de ajustes (fase 2): pede administrador e aplica/desfaz o que for marcado
             if (args.Contains("--ajustes")) return Ajustes.Rodar(args);
 
-            // Modo do PC de referência: grava as configurações deste PC para embutir no .exe
+            // Modo do PC modelo: grava as configurações deste PC para embutir no .exe
             int iRef = Array.IndexOf(args, "--exportar-referencia");
             if (iRef >= 0 && iRef + 1 < args.Length)
             {
@@ -67,7 +67,7 @@ namespace OtimizaPC
                 ("internet (teste de ping)", Checks.Rede),
                 ("uso agora", Checks.UsoAgora),
                 ("áudio e microfone (teste de 6 s)", Checks.Microfone),
-                ("comparação com o PC de referência", Comparacao.Comparar),
+                ("comparação com o PC modelo", Comparacao.Comparar),
             };
 
             foreach (var (nome, fn) in etapas)

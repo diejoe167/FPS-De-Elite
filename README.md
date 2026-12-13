@@ -36,7 +36,7 @@ Licença [MIT](LICENSE). Feito por Diego Curci para ajudar os amigos a tirar tra
 | Opções de desempenho | agendamento do processador, efeitos visuais (sysdm.cpl) | agendamento em "Serviços em segundo plano" |
 | RAM cheia | RAM física ≥ 90% e quem mais usa | engasgo por paginação; fechar programas / 32 GB |
 | **Áudio e microfone** | serviços de áudio; drivers (fabricante/versão/data, genérico da Microsoft, dispositivo sem driver); microfones (ativo/desativado/nada plugado, padrão, volume, mudo); permissão de privacidade; **teste de 6 s** gravando todos os microfones ao mesmo tempo (Core Audio) | nenhum microfone / desativado / mudo / bloqueado; microfone que capta ≠ padrão; Mixagem estéreo como padrão |
-| **Comparação com o PC do Diego** | ~43 configurações (energia, gráficos do Windows, efeitos visuais, paginação, mouse, Discord, Overwatch) lado a lado com as do PC de referência, embutidas no .exe pelo `Gerar EXE.bat` (`--exportar-referencia`) | o que está diferente + como mudar |
+| **Comparação com o PC modelo** | ~43 configurações (energia, gráficos do Windows, efeitos visuais, paginação, mouse, Discord, Overwatch) lado a lado com as do PC modelo, embutidas no .exe pelo `Gerar EXE.bat` (`--exportar-referencia`) | o que está diferente + como mudar |
 | **Uso agora** | barras: CPU (e quem usa), RAM, memória confirmada, GPU, VRAM, temperatura, energia, disco | rodar com o jogo aberto mostra o quanto ele exige |
 
 Bibliotecas avaliadas (12-11): o LibreHardwareMonitor **não** é usado porque o driver WinRing0 é acusado pelo Defender. O PresentMon fica para o modo "durante o jogo", o NvAPIWrapper para a fase 2 e o AMD ADLX para quando algum amigo tiver placa AMD.
@@ -54,7 +54,7 @@ No fim do diagnóstico o programa pergunta se a pessoa quer aplicar os ajustes (
 | Grupo | Ajustes |
 |---|---|
 | Energia | plano Alto desempenho (cria a partir do modelo do Windows se estiver escondido), estado mínimo da CPU 100%, PCIe sem economia, suspensão de USB |
-| Windows e jogos | Modo de Jogo, gravação em segundo plano do Xbox, captura do Xbox, agendamento "Programas (38)", otimizações para jogos em janela (Win11), efeitos visuais como os do Diego |
+| Windows e jogos | Modo de Jogo, gravação em segundo plano do Xbox, captura do Xbox, agendamento "Programas (38)", otimizações para jogos em janela (Win11), efeitos visuais como os do PC modelo |
 | Memória | paginação fixa 16 GB (só com RAM ≤ 16 GB e ≥ 20 GB livres; vale depois de reiniciar) |
 | Monitor | Hz máximo na resolução atual, por monitor |
 | Mouse | desligar a aceleração |
@@ -75,6 +75,6 @@ Gerar EXE.bat
 
 Gera `dist\OtimizaPC.exe` (e copia também para `C:\dev\_saidas\OtimizaPC\` se essa pasta existir). Opções de linha de comando: `--saida <pasta>` e `--sem-abrir`.
 
-O script também roda `--exportar-referencia` e embute as configurações do PC onde ele foi compilado no `.exe` (`src\referencia.txt`, fora do Git). É isso que alimenta a seção "Comparação com o PC de referência": compile no PC que você quer usar de modelo. Sem esse arquivo, a seção simplesmente não aparece.
+O script também roda `--exportar-referencia` e embute as configurações do PC onde ele foi compilado no `.exe` (`src\referencia.txt`, fora do Git). É isso que alimenta a seção "Comparação com o PC modelo": compile no PC que você quer usar de modelo. Sem esse arquivo, a seção simplesmente não aparece.
 
 Como o .exe não tem assinatura digital, o Windows mostra "O Windows protegeu o computador". Para rodar, clique em **Mais informações → Executar assim mesmo**.

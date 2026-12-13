@@ -128,7 +128,7 @@ footer{margin-top:40px;color:var(--fraco);font-size:12.5px;border-top:1px solid 
             if (c.Comparacao.Count > 0)
             {
                 int d = c.Comparacao.Count(l => l.Estado == 2);
-                sb.Append($"<a href='#comparacao'>Comparação {(d > 0 ? $"<span class='cont aten'>{d}</span>" : "<span class='cont ok'>✔</span>")}</a>");
+                sb.Append($"<a href='#comparacao'>PC modelo {(d > 0 ? $"<span class='cont aten'>{d}</span>" : "<span class='cont ok'>✔</span>")}</a>");
             }
             sb.Append("<a href='#pc'>Resumo do PC</a><div class='tit'>Seções</div>");
             foreach (var g in areas.Where(x => !(x.Key == "Uso agora" && c.Medidores.Count > 0)))
@@ -176,13 +176,13 @@ footer{margin-top:40px;color:var(--fraco);font-size:12.5px;border-top:1px solid 
             if (c.Comparacao.Count > 0)
             {
                 int iguais = c.Comparacao.Count(l => l.Estado == 1), dif = c.Comparacao.Count(l => l.Estado == 2), infos = c.Comparacao.Count(l => l.Estado == 3);
-                sb.Append($"<h2 id='comparacao'>Comparação com o PC do {E(c.RefNome)}</h2>");
+                sb.Append($"<h2 id='comparacao'>Comparação com o PC modelo</h2>");
                 sb.Append($"<div class='compinfo'><span class='chip igual'>✔ {iguais} iguais</span><span class='chip dif'>≠ {dif} diferentes</span><span class='chip'>ℹ {infos} informativos</span></div>");
-                sb.Append($"<div class='sub'>Configurações do PC do {E(c.RefNome)} de {E(c.RefData)}. Coisas que dependem do hardware (monitor, placa, memória) ficam nas seções de baixo. " +
-                          "Diferente não quer dizer errado: é o que muda em relação ao PC de referência. Os informativos são decisão pessoal e não contam.</div>");
+                sb.Append($"<div class='sub'>Configurações do PC modelo, de {E(c.RefData)}. Coisas que dependem do hardware (monitor, placa, memória) ficam nas seções de baixo. " +
+                          "Diferente não quer dizer errado: é o que muda em relação ao PC modelo. Os informativos são decisão pessoal e não contam.</div>");
                 foreach (var g in c.Comparacao.GroupBy(l => l.Grupo))
                 {
-                    sb.Append($"<h3 class='grupo'>{E(g.Key)}</h3><div class='tab'><table class='comp'><thead><tr><th>Configuração</th><th>Este PC</th><th>PC do {E(c.RefNome)}</th><th></th></tr></thead><tbody>");
+                    sb.Append($"<h3 class='grupo'>{E(g.Key)}</h3><div class='tab'><table class='comp'><thead><tr><th>Configuração</th><th>Este PC</th><th>PC modelo</th><th></th></tr></thead><tbody>");
                     foreach (var l in g)
                     {
                         string sinal = l.Estado == 1 ? "<span class='igual'>✔ igual</span>" : l.Estado == 2 ? "<span class='dif'>≠ diferente</span>"

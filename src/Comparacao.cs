@@ -20,8 +20,8 @@ namespace OtimizaPC
     }
 
     /// <summary>
-    /// Compara as configurações deste PC com as do PC de referência (o do Diego).
-    /// A referência é gerada no PC do Diego com --exportar-referencia e vai embutida no .exe (referencia.txt).
+    /// Compara as configurações deste PC com as do PC modelo.
+    /// A referência é gerada no PC modelo com --exportar-referencia e vai embutida no .exe (referencia.txt).
     /// </summary>
     static class Comparacao
     {
@@ -102,7 +102,7 @@ namespace OtimizaPC
             int? sep = Reg.Int(HKLM, @"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation");
             if (sep != null)
                 Add("agendamento", g3, "Agendamento do processador", $"{((sep.Value & 0x3) == 0 ? "Serviços em segundo plano" : "Programas")} ({sep})",
-                    "Win + R → sysdm.cpl → Avançado → Desempenho: Configurações → aba Avançado → Agendamento do processador → \"Programas\". (O número entre parênteses é o ajuste fino; o \"Modo Games\" do Diego usa 38.)");
+                    "Win + R → sysdm.cpl → Avançado → Desempenho: Configurações → aba Avançado → Agendamento do processador → \"Programas\". (O número entre parênteses é o ajuste fino; o PC modelo usa 38.)");
             int? fx = Reg.Int(HKCU, @"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting");
             string[] fxn = { "Deixar o Windows escolher", "Melhor aparência", "Melhor desempenho", "Personalizado" };
             Add("efeitos", g3, "Efeitos visuais (opção geral)", fx >= 0 && fx <= 3 ? fxn[fx.Value] : fxn[0], Efeitos + "escolher a opção.");
@@ -209,7 +209,7 @@ namespace OtimizaPC
             return l;
         }
 
-        // ---------------- referência: exportar (no PC do Diego) e ler (embutida no .exe)
+        // ---------------- referência: exportar (no PC modelo) e ler (embutida no .exe)
         public const string NomeRecurso = "referencia.txt";
 
         public static void Exportar(string arquivo, string nome)
