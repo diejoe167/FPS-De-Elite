@@ -34,15 +34,19 @@ namespace OtimizaPC
             MinimumSize = new Size(800, 500);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
+            BackColor = Color.FromArgb(246, 247, 251);
             var topo = new Label
             {
-                Dock = DockStyle.Top, Height = admin ? 64 : 86, Padding = new Padding(12, 10, 12, 4),
-                Text = "Marque o que você quer que o OtimizaPC mude e clique em \"Aplicar selecionados\". Antes de mudar, ele cria um ponto de restauração do Windows " +
+                Dock = DockStyle.Top, Height = admin ? 78 : 100, Padding = new Padding(18, 12, 18, 8),
+                BackColor = Color.FromArgb(28, 24, 64), ForeColor = Color.FromArgb(228, 230, 245),
+                Text = "⚡ OtimizaPC — Ajustes recomendados\n" + "Marque o que você quer que o OtimizaPC mude e clique em \"Aplicar selecionados\". Antes de mudar, ele cria um ponto de restauração do Windows " +
                        "e guarda como estava cada item: o botão \"Desfazer tudo\" volta exatamente ao que era. Clique numa linha para ver a explicação." +
                        (admin ? "" : "\nSem administrador: os itens de energia, memória e do sistema vão falhar."),
             };
 
             lista.Dock = DockStyle.Fill;
+            lista.BorderStyle = BorderStyle.None;
+            lista.SmallImageList = new ImageList { ImageSize = new Size(1, 28) }; // linhas mais altas
             lista.View = View.Details;
             lista.CheckBoxes = true;
             lista.FullRowSelect = true;
@@ -61,7 +65,9 @@ namespace OtimizaPC
             explica.ReadOnly = true;
             explica.Height = 84;
             explica.ScrollBars = ScrollBars.Vertical;
-            explica.BackColor = SystemColors.Info;
+            explica.BackColor = Color.FromArgb(238, 240, 250);
+            explica.BorderStyle = BorderStyle.None;
+            explica.Padding = new Padding(10);
 
             var baixo = new Panel { Dock = DockStyle.Bottom, Height = 52, Padding = new Padding(8) };
             var botoes = new FlowLayoutPanel { Dock = DockStyle.Right, FlowDirection = FlowDirection.RightToLeft, AutoSize = true, WrapContents = false };
@@ -69,6 +75,15 @@ namespace OtimizaPC
             Botao(bDesfazer, "Desfazer tudo", async (s, e) => await Desfazer());
             Botao(bAplicar, "Aplicar selecionados", async (s, e) => await Aplicar());
             bAplicar.Font = new Font(Font, FontStyle.Bold);
+            foreach (var b in new[] { bFechar, bDesfazer, bAplicar, bLimpar, bMarcar })
+            {
+                b.FlatStyle = FlatStyle.Flat;
+                b.FlatAppearance.BorderColor = Color.FromArgb(200, 204, 220);
+                b.BackColor = Color.White;
+            }
+            bAplicar.BackColor = Color.FromArgb(124, 92, 255);
+            bAplicar.ForeColor = Color.White;
+            bAplicar.FlatAppearance.BorderColor = Color.FromArgb(104, 72, 235);
             Botao(bLimpar, "Desmarcar tudo", (s, e) => Marcar(_ => false));
             Botao(bMarcar, "Marcar recomendados", (s, e) => Marcar(a => a.Marcado));
             botoes.Controls.AddRange(new Control[] { bFechar, bDesfazer, bAplicar, bLimpar, bMarcar });

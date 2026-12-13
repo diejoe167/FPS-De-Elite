@@ -1,6 +1,13 @@
-# OtimizaPC
+# OtimizaPC ⚡
 
-Diagnóstico de desempenho para jogos, feito para mandar para os amigos. O programa **só lê** o PC: não pede administrador e não muda nada. No fim, gera um relatório HTML na Área de Trabalho e abre no navegador.
+**Diagnóstico e otimização de PC para jogos no Windows 10/11**, com foco em Overwatch. É um `.exe` pequeno (~270 KB), sem instalação, que roda em qualquer Windows 10/11 (usa o .NET Framework 4.8, que já vem no sistema).
+
+1. **Diagnóstico (só leitura):** lê RAM, paginação, discos, placa de vídeo, monitores, energia, ajustes de jogo do Windows, BIOS, microfone, jogos instalados e o Overwatch. Gera um relatório HTML na Área de Trabalho, com o que mais vale a pena mexer em ordem de impacto e **como resolver** cada item.
+2. **Ajustes com desfazer (opcional):** no fim, digitando **A**, abre uma janela para escolher o que o programa deve mudar sozinho. Antes de mexer, ele cria um ponto de restauração e guarda o valor antigo de cada item; **"Desfazer tudo"** volta exatamente ao que era.
+
+Licença [MIT](LICENSE). Feito por Diego Curci para ajudar os amigos a tirar travadas do jogo.
+
+> ⚠️ O `.exe` não tem assinatura digital, então o Windows mostra "O Windows protegeu o computador". Clique em **Mais informações → Executar assim mesmo**. Se preferir, compile você mesmo (veja "Compilar").
 
 ## Fase 1: diagnóstico (só leitura)
 
@@ -66,6 +73,8 @@ Precisa do .NET SDK 8 (o alvo é o .NET Framework 4.8, que já vem no Windows 10
 Gerar EXE.bat
 ```
 
-Gera `C:\dev\_saidas\OtimizaPC\OtimizaPC.exe`. Opções de linha de comando: `--saida <pasta>` e `--sem-abrir`.
+Gera `dist\OtimizaPC.exe` (e copia também para `C:\dev\_saidas\OtimizaPC\` se essa pasta existir). Opções de linha de comando: `--saida <pasta>` e `--sem-abrir`.
+
+O script também roda `--exportar-referencia` e embute as configurações do PC onde ele foi compilado no `.exe` (`src\referencia.txt`, fora do Git). É isso que alimenta a seção "Comparação com o PC de referência": compile no PC que você quer usar de modelo. Sem esse arquivo, a seção simplesmente não aparece.
 
 Como o .exe não tem assinatura digital, o Windows mostra "O Windows protegeu o computador". Para rodar, clique em **Mais informações → Executar assim mesmo**.

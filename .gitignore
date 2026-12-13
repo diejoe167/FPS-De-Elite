@@ -1,5 +1,6 @@
 bin/
 obj/
+dist/
 *.user
 .vs/
 Diagnostico_PC_*.html
