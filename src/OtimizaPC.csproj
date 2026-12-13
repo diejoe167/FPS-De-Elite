@@ -5,7 +5,7 @@
     fica pequeno (~100 KB) e roda no PC do amigo sem instalar nada.
   -->
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <OutputType>WinExe</OutputType>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
@@ -14,10 +14,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>0.6.1</Version>
-    <Product>OtimizaPC</Product>
+    <Version>0.7.0</Version>
+    <Product>Optimização Cannabicá</Product>
     <Description>Diagnóstico de desempenho para jogos + ajustes com desfazer</Description>
-    <Copyright>Diego</Copyright>
+    <Copyright>Noia De Elite</Copyright>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <DebugType>none</DebugType>
   </PropertyGroup>

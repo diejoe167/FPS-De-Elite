@@ -121,7 +121,7 @@ footer{margin-top:40px;color:var(--fraco);font-size:12.5px;border-top:1px solid 
             sb.Append($"<title>Diagnóstico do PC — {E(Environment.MachineName)}</title><style>{Css}</style></head><body><div class='casca'>");
 
             // ---------- menu lateral
-            sb.Append("<nav class='lado'><div class='marca'><div class='logo'>⚡</div>OtimizaPC</div>");
+            sb.Append($"<nav class='lado'><div class='marca'><div class='logo'>⚡</div>{E(Program.Nome)}</div>");
             sb.Append("<a href='#topo'>Resumo</a>");
             if (c.Medidores.Count > 0) sb.Append("<a href='#uso'>Uso agora</a>");
             sb.Append($"<a href='#prioridades'>Prioridades {(pendentes.Count > 0 ? $"<span class='cont aten'>{pendentes.Count}</span>" : "")}</a>");
@@ -141,7 +141,7 @@ footer{margin-top:40px;color:var(--fraco);font-size:12.5px;border-top:1px solid 
 
             // ---------- topo
             sb.Append("<section class='hero' id='topo'><h1>Diagnóstico do PC para jogos</h1>");
-            sb.Append($"<div class='sub'>{E(Environment.MachineName)} · {DateTime.Now:dd/MM/yyyy HH:mm} · OtimizaPC {Program.Versao}</div>");
+            sb.Append($"<div class='sub'>{E(Environment.MachineName)} · {DateTime.Now:dd/MM/yyyy HH:mm} · {E(Program.Nome)} {Program.Versao} · por {E(Program.Criador)}</div>");
             sb.Append("<div class='pilula'>🔒 Só leitura: nada foi alterado no PC</div>");
             sb.Append($"<div class='placar'><div class='p1'><b>{nProb}</b><span>problemas</span></div><div class='p2'><b>{nAten}</b><span>pontos de atenção</span></div><div class='p3'><b>{nOk}</b><span>itens OK</span></div></div></section>");
 
@@ -169,7 +169,7 @@ footer{margin-top:40px;color:var(--fraco);font-size:12.5px;border-top:1px solid 
                     sb.Append($"<li class='{a.Nivel}'><div class='t'>{Selo(a.Nivel)} {Imp(a.Impacto)} <a href='#{Id(a.Area)}'>{E(a.Titulo)}</a> <span class='area'>· {E(a.Area)}</span></div></li>");
                 sb.Append("</ol>");
             }
-            sb.Append("<div class='ajustes'>⚙️ <b>Quer que o OtimizaPC arrume sozinho?</b> No fim do diagnóstico, digite <b>A</b> e Enter: abre a janela de ajustes, onde você escolhe o que mudar. " +
+            sb.Append("<div class='ajustes'>⚙️ <b>Quer que o programa arrume sozinho?</b> Na tela inicial do programa, clique em <b>Ajustes recomendados</b> e escolha o que mudar. Antes de jogar, use o <b>Modo Games</b>. " +
                       "Antes de mexer ele cria um ponto de restauração e guarda como estava cada item, e o botão “Desfazer tudo” volta exatamente ao que era.</div>");
 
             // ---------- comparação
@@ -221,7 +221,7 @@ footer{margin-top:40px;color:var(--fraco);font-size:12.5px;border-top:1px solid 
 
             sb.Append("<footer>Este programa só LEU informações do Windows; nenhuma configuração foi alterada. Mande este arquivo para quem vai te ajudar a otimizar. " +
                       "O relatório mostra nome do computador, programas instalados e pastas dos jogos; não contém senhas nem arquivos pessoais. " +
-                      "OtimizaPC é código aberto (licença MIT).</footer></main></div></body></html>");
+                      $"{E(Program.Nome)}, por {E(Program.Criador)}: código aberto (licença MIT).</footer></main></div></body></html>");
             return sb.ToString();
         }
 

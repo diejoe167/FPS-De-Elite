@@ -1,11 +1,15 @@
-# OtimizaPC ⚡
+# Optimização Cannabicá ⚡
 
-**Diagnóstico e otimização de PC para jogos no Windows 10/11**, com foco em Overwatch. É um `.exe` pequeno (~270 KB), sem instalação, que roda em qualquer Windows 10/11 (usa o .NET Framework 4.8, que já vem no sistema).
+**por Noia De Elite** · diagnóstico e otimização de PC para jogos no Windows 10/11, com foco em Overwatch. É um `.exe` pequeno, sem instalação, que roda em qualquer Windows 10/11 (usa o .NET Framework 4.8, que já vem no sistema). O código e o arquivo se chamam `OtimizaPC`.
 
-1. **Diagnóstico (só leitura):** lê RAM, paginação, discos, placa de vídeo, monitores, energia, ajustes de jogo do Windows, BIOS, microfone, jogos instalados e o Overwatch. Gera um relatório HTML na Área de Trabalho, com o que mais vale a pena mexer em ordem de impacto e **como resolver** cada item.
-2. **Ajustes com desfazer (opcional):** no fim, digitando **A**, abre uma janela para escolher o que o programa deve mudar sozinho. Antes de mexer, ele cria um ponto de restauração e guarda o valor antigo de cada item; **"Desfazer tudo"** volta exatamente ao que era.
+Ao abrir, aparece a **tela inicial** com quatro botões:
 
-Licença [MIT](LICENSE). Feito por Diego Curci para ajudar os amigos a tirar travadas do jogo.
+1. **🔍 Diagnóstico (só leitura):** lê RAM, paginação, discos, placa de vídeo, monitores, energia, ajustes de jogo do Windows, BIOS, jogos instalados e o Overwatch. Gera um relatório HTML na Área de Trabalho com o que mais vale a pena mexer, em ordem de impacto, e **como resolver** cada item.
+2. **⚙️ Ajustes recomendados:** janela para escolher o que o programa muda sozinho. Antes de mexer, cria um ponto de restauração e guarda o valor antigo de cada item; **"Desfazer tudo"** volta exatamente ao que era.
+3. **🎮 Modo Games:** antes de jogar. Liga o plano Alto desempenho com a CPU sem economia, dá prioridade ao jogo (agendamento, tarefa "Games", rede), desliga a gravação do Xbox, a aceleração do mouse e os atalhos de teclas de aderência, pausa o Windows Update, o SysMain e a telemetria, e baixa a prioridade do Explorer. **Não mexe** em Discord, clipes da NVIDIA, Spotify, antivírus, impressora ou download da Steam.
+4. **↩️ Voltar do Modo Games:** volta cada item ao valor que tinha antes de ligar (backup em `%LOCALAPPDATA%\OtimizaPC\backup_modo_games.txt`).
+
+Os botões 2, 3 e 4 pedem permissão de administrador (UAC). Licença [MIT](LICENSE).
 
 > ⚠️ O `.exe` não tem assinatura digital, então o Windows mostra "O Windows protegeu o computador". Clique em **Mais informações → Executar assim mesmo**. Se preferir, compile você mesmo (veja "Compilar").
 
@@ -35,7 +39,6 @@ Licença [MIT](LICENSE). Feito por Diego Curci para ajudar os amigos a tirar tra
 | Placa por jogo | escolha de GPU por jogo (Configurações › Gráficos, `UserGpuPreferences`) | jogo em "Economia de energia" num PC com duas placas |
 | Opções de desempenho | agendamento do processador, efeitos visuais (sysdm.cpl) | agendamento em "Serviços em segundo plano" |
 | RAM cheia | RAM física ≥ 90% e quem mais usa | engasgo por paginação; fechar programas / 32 GB |
-| **Áudio e microfone** | serviços de áudio; drivers (fabricante/versão/data, genérico da Microsoft, dispositivo sem driver); microfones (ativo/desativado/nada plugado, padrão, volume, mudo); permissão de privacidade; **teste de 6 s** gravando todos os microfones ao mesmo tempo (Core Audio) | nenhum microfone / desativado / mudo / bloqueado; microfone que capta ≠ padrão; Mixagem estéreo como padrão |
 | **Comparação com o PC modelo** | ~43 configurações (energia, gráficos do Windows, efeitos visuais, paginação, mouse, Discord, Overwatch) lado a lado com as do PC modelo, embutidas no .exe pelo `Gerar EXE.bat` (`--exportar-referencia`) | o que está diferente + como mudar |
 | **Uso agora** | barras: CPU (e quem usa), RAM, memória confirmada, GPU, VRAM, temperatura, energia, disco | rodar com o jogo aberto mostra o quanto ele exige |
 
@@ -45,7 +48,7 @@ Itens que o programa **não** coloca, de propósito (placebo ou risco no PC dos 
 
 ## Fase 2: ajustes com desfazer (v0.6.0)
 
-No fim do diagnóstico o programa pergunta se a pessoa quer aplicar os ajustes (digitar **A**). Aí ele abre a si mesmo como administrador (UAC) na janela **"Ajustes recomendados"** (`--ajustes`): uma lista com caixas de marcar, mostrando "Agora → Vai ficar" e a explicação de cada item.
+O botão **Ajustes recomendados** abre o programa de novo como administrador (UAC), na janela **"Ajustes recomendados"** (`--ajustes`): uma lista com caixas de marcar, mostrando "Agora → Vai ficar" e a explicação de cada item.
 
 - **Aplicar selecionados** cria um ponto de restauração do Windows. Antes de cada item, guarda o valor antigo em `%LOCALAPPDATA%\OtimizaPC\backup_ajustes.txt`; só guarda a 1ª vez, então o desfazer volta ao original. Depois aplica e confere se mudou.
 - **Desfazer tudo** volta cada item, do último para o primeiro, e apaga o backup.
@@ -60,10 +63,9 @@ No fim do diagnóstico o programa pergunta se a pessoa quer aplicar os ajustes (
 | Mouse | desligar a aceleração |
 | Overwatch e jogos | placa "Alto desempenho" por jogo (só com duas placas), "desabilitar otimizações de tela cheia" (só em tela cheia), textura Ultra/Épica → Alta (com VRAM ≤ 8 GB e o jogo fechado) |
 | Limpeza | apagar o cache de shaders (> 10 GB; sem desfazer, ele se refaz) |
-| Microfone | ativar microfone desativado, definir como padrão o que captou no teste (ou trocar a Mixagem estéreo), tirar o mudo, volume < 30% → 80%, liberar a permissão de privacidade |
 | Inicialização | não abrir cada programa com o Windows (igual ao Gerenciador de Tarefas; antivírus e drivers de áudio/vídeo ficam fora) |
 
-Linha de comando, para testar: `--ajustes --listar`, `--ajustes --aplicar id1,id2`, `--ajustes --desfazer`, `--mic <guid>`. Com `--sem-admin` não pede UAC, e os itens de administrador falham.
+Linha de comando, para testar: `--ajustes --listar`, `--ajustes --aplicar id1,id2`, `--ajustes --desfazer`, Com `--sem-admin` não pede UAC, e os itens de administrador falham.
 
 ## Compilar
 
@@ -73,7 +75,7 @@ Precisa do .NET SDK 8 (o alvo é o .NET Framework 4.8, que já vem no Windows 10
 Gerar EXE.bat
 ```
 
-Gera `dist\OtimizaPC.exe` (e copia também para `C:\dev\_saidas\OtimizaPC\` se essa pasta existir). Opções de linha de comando: `--saida <pasta>` e `--sem-abrir`.
+Gera `dist\OtimizaPC.exe` (e copia também para `C:\dev\_saidas\OtimizaPC\` se essa pasta existir). Linha de comando (sem tela, para testes): `--saida <pasta>`, `--sem-abrir`, `--modo-games --sem-tela`, `--volta-modo-games --sem-tela`.
 
 O script também roda `--exportar-referencia` e embute as configurações do PC onde ele foi compilado no `.exe` (`src\referencia.txt`, fora do Git). É isso que alimenta a seção "Comparação com o PC modelo": compile no PC que você quer usar de modelo. Sem esse arquivo, a seção simplesmente não aparece.
 

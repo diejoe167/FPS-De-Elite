@@ -42,7 +42,7 @@ namespace OtimizaPC
         public Func<string> Novo;
     }
 
-    static class Ajustes
+    static partial class Ajustes
     {
         const RegistryHive HKLM = RegistryHive.LocalMachine, HKCU = RegistryHive.CurrentUser;
 
@@ -59,7 +59,7 @@ namespace OtimizaPC
         /// Monta todos os ajustes que dá para montar neste PC (inclusive os que já estão certos,
         /// porque o "Desfazer" precisa deles). Precisa = vale a pena aplicar agora.
         /// </summary>
-        public static List<Ajuste> Montar(Contexto c, string micCaptou)
+        public static List<Ajuste> Montar(Contexto c)
         {
             var l = new List<Ajuste>();
             void Tenta(string oque, Action a)
@@ -76,7 +76,6 @@ namespace OtimizaPC
             Tenta("mouse", () => Mouse(l));
             Tenta("jogos", () => Jogos(l, c));
             Tenta("cache", () => Cache(l, c));
-            Tenta("microfone", () => Microfone(l, micCaptou));
             Tenta("inicialização", () => Inicializacao(l));
 
             foreach (var a in l)
@@ -582,111 +581,6 @@ namespace OtimizaPC
             return s;
         }
 
-        // ---------------------------------------------------------------- Microfone
-        static void Microfone(List<Ajuste> l, string micCaptou)
-        {
-            const string g = "Microfone";
-            const string cap = @"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Capture";
-            var mics = new List<(string guid, string nome, int estado, bool loop)>();
-            using (var k = Reg.Open(HKLM, cap))
-                if (k != null)
-                    foreach (var gid in k.GetSubKeyNames())
-                        using (var d = k.OpenSubKey(gid))
-                        using (var pr = d?.OpenSubKey("Properties"))
-                        {
-                            if (d == null) continue;
-                            int est = Convert.ToInt32(d.GetValue("DeviceState") ?? 0) & 0xF;
-                            if (est == 4) continue;
-                            string nome = pr?.GetValue("{a45c254e-df1c-4efd-8020-67d146a850e0},2") as string ?? "Microfone";
-                            string placa = pr?.GetValue("{b3f8fa53-0004-438e-9003-51a46e139bfc},6") as string ?? "";
-                            bool loop = Regex.IsMatch(nome, "Mixagem est|Stereo Mix|What U Hear|Wave Out|Mezcla est", RegexOptions.IgnoreCase);
-                            mics.Add((gid.ToLowerInvariant(), placa.Length > 0 ? $"{nome} ({placa})" : nome, est, loop));
-                        }
-            if (mics.Count == 0) return;
-            string IdCom(string guid) => "{0.0.1.00000000}." + guid;
-            int Estado(string guid) => (Reg.Int(HKLM, cap + "\\" + guid, "DeviceState") ?? 0) & 0xF;
-            string Nome(string id) => mics.FirstOrDefault(m => id != null && id.ToLowerInvariant().EndsWith(m.guid)).nome ?? "nenhum";
-
-            // Microfones desativados → ativar
-            bool nenhumAtivo = !mics.Any(m => m.estado == 1 && !m.loop);
-            foreach (var m in mics.Where(x => !x.loop))
-            {
-                var mm = m;
-                var a = Novo(l, "mic_ativar:" + m.guid, g, $"Ativar o microfone {m.nome}",
-                    "Este microfone está DESATIVADO no Windows, por isso some da lista do Discord e dos jogos. (Mesmo que \"Mostrar dispositivos desativados\" → Ativar, no mmsys.cpl.)");
-                a.Alvo = "ativo";
-                a.LerAtual = () => { int e = Estado(mm.guid); return e == 2 ? "desativado" : e == 8 ? "ativo (nada plugado)" : e == 1 ? "ativo" : "?"; };
-                a.Ok = () => Estado(mm.guid) != 2;
-                a.Precisa = m.estado == 2;
-                a.Marcado = nenhumAtivo;
-                a.Salvar = () => Estado(mm.guid).ToString();
-                a.Aplicar = () => Audio.Visivel(IdCom(mm.guid), true);
-                a.Restaurar = s => { if (s == "2") Audio.Visivel(IdCom(mm.guid), false); };
-            }
-
-            // Microfone padrão: o que captou no teste (ou, se o padrão é a "Mixagem estéreo", o 1º microfone de verdade)
-            string padrao = Audio.Padrao(0), padraoCom = Audio.Padrao(2);
-            string alvoGuid = micCaptou?.ToLowerInvariant();
-            if (alvoGuid == null && padrao != null && mics.Any(m => m.loop && padrao.ToLowerInvariant().EndsWith(m.guid)))
-                alvoGuid = mics.FirstOrDefault(m => m.estado == 1 && !m.loop).guid;
-            if (alvoGuid != null && mics.Any(m => m.guid == alvoGuid))
-            {
-                string alvoId = IdCom(alvoGuid);
-                var a = Novo(l, "mic_padrao", g, $"Definir {Nome(alvoId)} como microfone padrão",
-                    "No teste, foi este microfone que captou sua voz, mas o Windows usa outro como padrão: o Discord e os jogos estão ouvindo o microfone errado. Vira padrão geral e de comunicação. (No Discord, deixe o dispositivo de entrada em \"Padrão\" ou escolha este.)");
-                a.Alvo = Nome(alvoId);
-                a.LerAtual = () => Nome(Audio.Padrao(0));
-                a.Precisa = !(padrao ?? "").ToLowerInvariant().EndsWith(alvoGuid) || !(padraoCom ?? "").ToLowerInvariant().EndsWith(alvoGuid);
-                a.Marcado = true;
-                a.Ok = () => (Audio.Padrao(0) ?? "").ToLowerInvariant().EndsWith(alvoGuid);
-                a.Salvar = () => (Audio.Padrao(0) ?? "") + "|" + (Audio.Padrao(2) ?? "");
-                a.Aplicar = () => { for (int r = 0; r < 3; r++) Audio.DefinirPadrao(alvoId, r); };
-                a.Restaurar = s =>
-                {
-                    var p = s.Split('|');
-                    if (p[0].Length > 0) { Audio.DefinirPadrao(p[0], 0); Audio.DefinirPadrao(p[0], 1); }
-                    if (p.Length > 1 && p[1].Length > 0) Audio.DefinirPadrao(p[1], 2);
-                };
-            }
-
-            // Mudo e volume do microfone padrão
-            if (padrao != null && !mics.Any(m => m.loop && padrao.ToLowerInvariant().EndsWith(m.guid)))
-            {
-                var (vol, mudo) = Audio.Volume(padrao);
-                var a = Novo(l, "mic_mudo", g, $"Tirar o mudo do microfone {Nome(padrao)}",
-                    "O microfone padrão está silenciado no Windows: ele funciona, mas ninguém te ouve.");
-                a.Alvo = "com som";
-                a.LerAtual = () => { var p = Audio.Padrao(0); return p == null ? "?" : Audio.Volume(p).mudo == true ? "no mudo" : "com som"; };
-                a.Precisa = mudo == true;
-                a.Marcado = true;
-                a.Salvar = () => { var p = Audio.Padrao(0); return p + "|" + (Audio.Volume(p).mudo == true ? "1" : "0"); };
-                a.Aplicar = () => Audio.MudarMudo(Audio.Padrao(0), false);
-                a.Restaurar = s => { var p = s.Split('|'); Audio.MudarMudo(p[0], p[1] == "1"); };
-
-                a = Novo(l, "mic_volume", g, $"Subir o volume do microfone {Nome(padrao)} para 80%",
-                    "Com o volume do microfone muito baixo, sua voz chega fraca ou cortando (o Discord pode achar que é ruído e cortar).");
-                a.Alvo = "80%";
-                a.LerAtual = () => { var p = Audio.Padrao(0); var v = p == null ? null : Audio.Volume(p).vol; return v == null ? "?" : $"{v * 100:0}%"; };
-                a.Precisa = vol != null && vol < 0.3f;
-                a.Marcado = true;
-                a.Ok = () => { var v = Audio.Volume(Audio.Padrao(0)).vol; return v != null && v >= 0.79f; };
-                a.Salvar = () => { var p = Audio.Padrao(0); return p + "|" + (Audio.Volume(p).vol ?? 0.8f).ToString(System.Globalization.CultureInfo.InvariantCulture); };
-                a.Aplicar = () => Audio.MudarVolume(Audio.Padrao(0), 0.8f);
-                a.Restaurar = s => { var p = s.Split('|'); Audio.MudarVolume(p[0], float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture)); };
-            }
-
-            // Permissão de privacidade
-            const string cs = @"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone";
-            Func<string> lerPerm = () =>
-                Reg.Str(HKLM, cs, "Value") == "Deny" || Reg.Str(HKCU, cs, "Value") == "Deny" || Reg.Str(HKCU, cs + @"\NonPackaged", "Value") == "Deny" ? "bloqueado" : "liberado";
-            var perm = PorRegistro(l, "mic_permissao", g, "Liberar o acesso ao microfone (Privacidade do Windows)",
-                "O Windows está proibindo os programas de usar o microfone. Com isso nem Discord, nem jogo, nem navegador conseguem te ouvir, mesmo o microfone funcionando.",
-                "liberado", lerPerm,
-                new[] { V(HKLM, cs, "Value", RegRaw.S("Allow")), V(HKCU, cs, "Value", RegRaw.S("Allow")), V(HKCU, cs + @"\NonPackaged", "Value", RegRaw.S("Allow")) });
-            perm.Precisa = lerPerm() != "liberado";
-            perm.Marcado = true;
-        }
-
         // ---------------------------------------------------------------- Programas que abrem com o Windows
         static readonly Regex Essenciais = new Regex("SecurityHealth|Defender|antiv|Avast|AVG|Kaspersky|Norton|McAfee|ESET|Bitdefender|Realtek|RtkAud|RTHDVCPL|NVIDIA|^Nv|AMD|Radeon|igfx|Intel|Waves|MaxxAudio|Nahimic|Dolby|OtimizaPC", RegexOptions.IgnoreCase);
 
@@ -741,11 +635,11 @@ namespace OtimizaPC
 
         class Guardado { public string Id, Titulo, Estado, Data; }
 
-        static List<Guardado> LerBackup()
+        static List<Guardado> LerBackup(string arq)
         {
             var l = new List<Guardado>();
-            if (!File.Exists(ArqBackup)) return l;
-            foreach (var linha in File.ReadAllLines(ArqBackup, Encoding.UTF8))
+            if (!File.Exists(arq)) return l;
+            foreach (var linha in File.ReadAllLines(arq, Encoding.UTF8))
             {
                 var p = linha.Split('\t');
                 if (p.Length >= 4) l.Add(new Guardado { Id = p[0], Titulo = RegRaw.De64(p[1]), Estado = RegRaw.De64(p[2]), Data = p[3] });
@@ -753,19 +647,20 @@ namespace OtimizaPC
             return l;
         }
 
-        static void GravarBackup(List<Guardado> l)
+        static void GravarBackup(List<Guardado> l, string arq)
         {
             Directory.CreateDirectory(Pasta);
-            if (l.Count == 0) { try { File.Delete(ArqBackup); } catch { } return; }
-            File.WriteAllLines(ArqBackup, l.Select(g => $"{g.Id}\t{RegRaw.Para64(g.Titulo)}\t{RegRaw.Para64(g.Estado)}\t{g.Data}"), new UTF8Encoding(false));
+            if (l.Count == 0) { try { File.Delete(arq); } catch { } return; }
+            File.WriteAllLines(arq, l.Select(g => $"{g.Id}\t{RegRaw.Para64(g.Titulo)}\t{RegRaw.Para64(g.Estado)}\t{g.Data}"), new UTF8Encoding(false));
         }
 
-        public static int QuantosGuardados() => LerBackup().Count;
+        public static int QuantosGuardados(string arq = null) => LerBackup(arq ?? ArqBackup).Count;
 
         /// <summary>Aplica os ajustes na ordem do catálogo. Antes de cada um, guarda como estava (só a 1ª vez: o Desfazer volta ao original).</summary>
-        public static void Aplicar(IEnumerable<Ajuste> sel, Action<Ajuste> pronto)
+        public static void Aplicar(IEnumerable<Ajuste> sel, Action<Ajuste> pronto, string arq = null)
         {
-            var bk = LerBackup();
+            arq = arq ?? ArqBackup;
+            var bk = LerBackup(arq);
             foreach (var a in sel)
             {
                 a.Nota = null;
@@ -776,7 +671,7 @@ namespace OtimizaPC
                     {
                         novo = new Guardado { Id = a.Id, Titulo = a.Titulo, Estado = a.Salvar(), Data = DateTime.Now.ToString("dd/MM/yyyy HH:mm") };
                         bk.Add(novo);
-                        GravarBackup(bk);
+                        GravarBackup(bk, arq);
                     }
                     a.Aplicar();
                     try { a.Atual = a.LerAtual(); } catch { }
@@ -788,17 +683,18 @@ namespace OtimizaPC
                 {
                     a.Resultado = "✖ " + Msg(ex);
                     // não mudou nada: não deixa esse item no backup
-                    if (novo != null) { bk.Remove(novo); GravarBackup(bk); }
+                    if (novo != null) { bk.Remove(novo); GravarBackup(bk, arq); }
                 }
                 pronto?.Invoke(a);
             }
         }
 
         /// <summary>Volta tudo que está no backup, do último para o primeiro.</summary>
-        public static List<string> Desfazer(List<Ajuste> catalogo, Action<string> progresso)
+        public static List<string> Desfazer(List<Ajuste> catalogo, Action<string> progresso, string arq = null)
         {
+            arq = arq ?? ArqBackup;
             var log = new List<string>();
-            var bk = LerBackup();
+            var bk = LerBackup(arq);
             for (int i = bk.Count - 1; i >= 0; i--)
             {
                 var g = bk[i];
@@ -811,7 +707,7 @@ namespace OtimizaPC
                     a.Resultado = "↺ voltou ao que era";
                     log.Add("↺ " + g.Titulo);
                     bk.RemoveAt(i);
-                    GravarBackup(bk);
+                    GravarBackup(bk, arq);
                 }
                 catch (Exception ex)
                 {
@@ -820,7 +716,7 @@ namespace OtimizaPC
                 }
                 progresso?.Invoke(g.Titulo);
             }
-            GravarBackup(bk);
+            GravarBackup(bk, arq);
             return log;
         }
 
@@ -867,7 +763,7 @@ namespace OtimizaPC
         }
 
         // =====================================================================================
-        // Entrada: OtimizaPC.exe --ajustes [--mic <guid>] [--listar | --aplicar id,id | --desfazer] [--sem-admin]
+        // Entrada: OtimizaPC.exe --ajustes [--listar | --aplicar id,id | --desfazer] [--sem-admin]
         // =====================================================================================
         public static int Rodar(string[] args)
         {
@@ -893,14 +789,13 @@ namespace OtimizaPC
             }
 
             string Arg(string nome) { int i = Array.IndexOf(args, nome); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
-            string mic = Arg("--mic");
 
-            try { Console.Title = "OtimizaPC — Ajustes"; } catch { }
+            
             Console.WriteLine("Lendo as configurações do PC...");
             var c = new Contexto();
             foreach (Action<Contexto> f in new Action<Contexto>[] { Checks.Sistema, Checks.Ram, Checks.Discos, Checks.Gpu, Checks.Jogos })
                 try { f(c); } catch { }
-            var cat = Montar(c, mic);
+            var cat = Montar(c);
 
             if (args.Contains("--listar"))
             {
@@ -924,7 +819,7 @@ namespace OtimizaPC
             NativeAj.FreeConsole();
             System.Windows.Forms.Application.EnableVisualStyles();
             System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);
-            System.Windows.Forms.Application.Run(new JanelaAjustes(cat, () => Montar(c, mic), admin));
+            System.Windows.Forms.Application.Run(new JanelaAjustes(cat, () => Montar(c), admin));
             return 0;
         }
 
@@ -985,102 +880,6 @@ namespace OtimizaPC
                     }
                 }
             }
-        }
-    }
-
-    /// <summary>Core Audio: microfone padrão, mudo, volume, ativar (IPolicyConfig, a mesma interface do painel de Som).</summary>
-    static class Audio
-    {
-        static Checks.IMMDeviceEnumerator En() => (Checks.IMMDeviceEnumerator)new Checks.MMDeviceEnumeratorCom();
-
-        /// <summary>Id do microfone padrão (role 0 = geral, 2 = comunicação).</summary>
-        public static string Padrao(int role)
-        {
-            var en = En();
-            try
-            {
-                if (en.GetDefaultAudioEndpoint(1, role, out var dev) != 0 || dev == null) return null;
-                dev.GetId(out string id);
-                Marshal.ReleaseComObject(dev);
-                return id;
-            }
-            finally { Marshal.ReleaseComObject(en); }
-        }
-
-        static T ComVolume<T>(string id, Func<Checks.IAudioEndpointVolume, T> f)
-        {
-            if (id == null) throw new Exception("nenhum microfone padrão");
-            var en = En();
-            try
-            {
-                if (en.GetDevice(id, out var dev) != 0 || dev == null) throw new Exception("microfone não encontrado");
-                try
-                {
-                    var iid = typeof(Checks.IAudioEndpointVolume).GUID;
-                    if (dev.Activate(ref iid, 1, IntPtr.Zero, out object o) != 0 || !(o is Checks.IAudioEndpointVolume vol)) throw new Exception("não consegui abrir o volume do microfone");
-                    try { return f(vol); } finally { Marshal.ReleaseComObject(vol); }
-                }
-                finally { Marshal.ReleaseComObject(dev); }
-            }
-            finally { Marshal.ReleaseComObject(en); }
-        }
-
-        public static (float? vol, bool? mudo) Volume(string id)
-        {
-            try
-            {
-                return ComVolume(id, v =>
-                {
-                    float? x = v.GetMasterVolumeLevelScalar(out float f) == 0 ? f : (float?)null;
-                    bool? m = v.GetMute(out bool b) == 0 ? b : (bool?)null;
-                    return (x, m);
-                });
-            }
-            catch { return (null, null); }
-        }
-
-        public static void MudarMudo(string id, bool mudo) => ComVolume(id, v => { var g = Guid.Empty; return v.SetMute(mudo, ref g); });
-        public static void MudarVolume(string id, float nivel) => ComVolume(id, v => { var g = Guid.Empty; return v.SetMasterVolumeLevelScalar(nivel, ref g); });
-
-        public static void DefinirPadrao(string id, int role)
-        {
-            var pc = (IPolicyConfig)new CPolicyConfigClient();
-            try
-            {
-                int r = pc.SetDefaultEndpoint(id, role);
-                if (r != 0) throw new Exception($"o Windows recusou (0x{r:X8})");
-            }
-            finally { Marshal.ReleaseComObject(pc); }
-        }
-
-        public static void Visivel(string id, bool visivel)
-        {
-            var pc = (IPolicyConfig)new CPolicyConfigClient();
-            try
-            {
-                int r = pc.SetEndpointVisibility(id, visivel ? 1 : 0);
-                if (r != 0) throw new Exception($"o Windows recusou (0x{r:X8})");
-            }
-            finally { Marshal.ReleaseComObject(pc); }
-        }
-
-        [ComImport, Guid("870af99c-171d-4f9e-af0d-e63df40c2bc9")] class CPolicyConfigClient { }
-
-        [ComImport, Guid("f8679f50-850a-41cf-9c72-430f290290c8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IPolicyConfig
-        {
-            [PreserveSig] int GetMixFormat([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr fmt);
-            [PreserveSig] int GetDeviceFormat([MarshalAs(UnmanagedType.LPWStr)] string id, int def, IntPtr fmt);
-            [PreserveSig] int ResetDeviceFormat([MarshalAs(UnmanagedType.LPWStr)] string id);
-            [PreserveSig] int SetDeviceFormat([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr ep, IntPtr mix);
-            [PreserveSig] int GetProcessingPeriod([MarshalAs(UnmanagedType.LPWStr)] string id, int def, IntPtr a, IntPtr b);
-            [PreserveSig] int SetProcessingPeriod([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr a);
-            [PreserveSig] int GetShareMode([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr mode);
-            [PreserveSig] int SetShareMode([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr mode);
-            [PreserveSig] int GetPropertyValue([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr key, IntPtr val);
-            [PreserveSig] int SetPropertyValue([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr key, IntPtr val);
-            [PreserveSig] int SetDefaultEndpoint([MarshalAs(UnmanagedType.LPWStr)] string id, int role);
-            [PreserveSig] int SetEndpointVisibility([MarshalAs(UnmanagedType.LPWStr)] string id, int visible);
         }
     }
 

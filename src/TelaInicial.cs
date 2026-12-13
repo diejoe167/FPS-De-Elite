@@ -1,0 +1,186 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace OtimizaPC
+{
+    /// <summary>Tela inicial: Diagnóstico, Ajustes recomendados, Modo Games e Voltar do Modo Games.</summary>
+    class TelaInicial : Form
+    {
+        static readonly Color Escuro = Color.FromArgb(28, 24, 64), Roxo = Color.FromArgb(124, 92, 255), Fundo = Color.FromArgb(244, 245, 250);
+        readonly Label pilula = new Label();
+        readonly Label status = new Label();
+        readonly ProgressBar barra = new ProgressBar();
+        readonly LinkLabel abrir = new LinkLabel();
+        Button bDiag, bAjustes, bModo, bVolta;
+        string ultimoRelatorio;
+        bool ocupado;
+
+        public TelaInicial()
+        {
+            Text = $"{Program.Nome} {Program.Versao}";
+            Font = new Font("Segoe UI", 10f);
+            BackColor = Fundo;
+            StartPosition = FormStartPosition.CenterScreen;
+            AutoScaleMode = AutoScaleMode.Dpi;
+            ClientSize = new Size(860, 600);
+            MinimumSize = new Size(760, 560);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+
+            // ---------- topo
+            var topo = new Panel { Dock = DockStyle.Top, Height = 112, BackColor = Escuro, Padding = new Padding(24, 18, 24, 12) };
+            var titulo = new Label { Text = "⚡ " + Program.Nome, Font = new Font("Segoe UI Semibold", 20f), ForeColor = Color.White, AutoSize = true, Location = new Point(22, 16), BackColor = Color.Transparent };
+            var sub = new Label
+            {
+                Text = $"por {Program.Criador} · versão {Program.Versao} · deixa o PC mais leve para jogar, com desfazer em tudo",
+                ForeColor = Color.FromArgb(185, 190, 220), AutoSize = true, Location = new Point(26, 62), BackColor = Color.Transparent,
+            };
+            pilula.AutoSize = true;
+            pilula.Padding = new Padding(10, 4, 10, 4);
+            pilula.Font = new Font("Segoe UI Semibold", 9.5f);
+            pilula.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            topo.Controls.AddRange(new Control[] { titulo, sub, pilula });
+            topo.Resize += (s, e) => pilula.Location = new Point(topo.ClientSize.Width - pilula.Width - 24, 24);
+
+            // ---------- cartões
+            var grade = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, Padding = new Padding(16, 14, 16, 6), BackColor = Fundo };
+            grade.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            grade.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            grade.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            grade.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            grade.Controls.Add(Cartao("🔍  Diagnóstico", "Lê o PC inteiro (memória, placa de vídeo, monitor, energia, Windows, Overwatch…) e abre um relatório com o que mais vale a pena mudar e como. Só lê: não muda nada.",
+                "Fazer diagnóstico", Color.FromArgb(34, 160, 200), out bDiag, async (s, e) => await Diagnostico()), 0, 0);
+            grade.Controls.Add(Cartao("⚙️  Ajustes recomendados", "Você escolhe o que o programa muda sozinho (energia, monitor, mouse, paginação, cache, programas que abrem com o Windows…). Cria ponto de restauração e tem \"Desfazer tudo\".",
+                "Abrir ajustes", Roxo, out bAjustes, (s, e) => Elevado("--ajustes", "ajustes")), 1, 0);
+            grade.Controls.Add(Cartao("🎮  Modo Games", "Antes de jogar: energia no máximo, prioridade para o jogo, mouse sem aceleração e Windows Update pausado. Não mexe em Discord, clipes da NVIDIA, Spotify nem antivírus.",
+                "Ligar Modo Games", Color.FromArgb(60, 190, 120), out bModo, (s, e) => Elevado("--modo-games", "Modo Games")), 0, 1);
+            grade.Controls.Add(Cartao("↩️  Voltar do Modo Games", "Depois de jogar: volta cada item exatamente ao que estava antes de ligar o Modo Games (plano de energia, prioridades, mouse, serviços do Windows).",
+                "Voltar ao normal", Color.FromArgb(230, 150, 50), out bVolta, (s, e) => Elevado("--volta-modo-games", "Voltar do Modo Games")), 1, 1);
+
+            // ---------- rodapé
+            var baixo = new Panel { Dock = DockStyle.Bottom, Height = 62, Padding = new Padding(20, 6, 20, 10), BackColor = Fundo };
+            barra.Dock = DockStyle.Top;
+            barra.Height = 8;
+            barra.Visible = false;
+            status.Dock = DockStyle.Fill;
+            status.TextAlign = ContentAlignment.MiddleLeft;
+            status.ForeColor = Color.FromArgb(90, 96, 120);
+            status.Text = "Escolha o que fazer. Os botões de ajuste pedem permissão de administrador (o Windows pergunta).";
+            abrir.Dock = DockStyle.Right;
+            abrir.AutoSize = true;
+            abrir.TextAlign = ContentAlignment.MiddleRight;
+            abrir.Text = "Abrir o último relatório";
+            abrir.Visible = false;
+            abrir.LinkClicked += (s, e) => { try { Process.Start(ultimoRelatorio); } catch { } };
+            baixo.Controls.Add(status);
+            baixo.Controls.Add(abrir);
+            baixo.Controls.Add(barra);
+
+            Controls.Add(grade);
+            Controls.Add(baixo);
+            Controls.Add(topo);
+            AtualizarModo();
+        }
+
+        Control Cartao(string titulo, string texto, string botao, Color cor, out Button b, EventHandler clique)
+        {
+            var p = new Panel { Dock = DockStyle.Fill, Margin = new Padding(8), BackColor = Color.White, Padding = new Padding(20, 16, 18, 16) };
+            p.Paint += (s, e) =>
+            {
+                using (var br = new SolidBrush(cor)) e.Graphics.FillRectangle(br, 0, 0, 5, p.Height);
+                using (var pen = new Pen(Color.FromArgb(222, 225, 236))) e.Graphics.DrawRectangle(pen, 0, 0, p.Width - 1, p.Height - 1);
+            };
+            var t = new Label { Text = titulo, Font = new Font("Segoe UI Semibold", 13f), Dock = DockStyle.Top, Height = 34, ForeColor = Color.FromArgb(30, 32, 48) };
+            var d = new Label { Text = texto, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(85, 90, 110), Padding = new Padding(0, 2, 0, 0) };
+            b = new Button
+            {
+                Text = botao, Dock = DockStyle.Bottom, Height = 40, FlatStyle = FlatStyle.Flat, BackColor = cor, ForeColor = Color.White,
+                Font = new Font("Segoe UI Semibold", 10.5f), Cursor = Cursors.Hand,
+            };
+            b.FlatAppearance.BorderSize = 0;
+            b.Tag = cor;
+            b.Click += clique;
+            p.Controls.Add(d);
+            p.Controls.Add(b);
+            p.Controls.Add(t);
+            return p;
+        }
+
+        void AtualizarModo()
+        {
+            bool ligado = Ajustes.ModoGamesLigado;
+            pilula.Text = ligado ? "🎮 Modo Games: LIGADO" : "Modo Games: desligado";
+            pilula.BackColor = ligado ? Color.FromArgb(60, 190, 120) : Color.FromArgb(60, 56, 100);
+            pilula.ForeColor = Color.White;
+            pilula.Location = new Point(pilula.Parent?.ClientSize.Width - pilula.Width - 24 ?? 600, 24);
+            bModo.Enabled = !ocupado && !ligado;
+            bVolta.Enabled = !ocupado && ligado;
+            bDiag.Enabled = bAjustes.Enabled = !ocupado;
+            foreach (var b in new[] { bDiag, bAjustes, bModo, bVolta })
+                b.BackColor = b.Enabled ? (Color)b.Tag : Color.FromArgb(200, 203, 215);
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            AtualizarModo();
+        }
+
+        async Task Diagnostico()
+        {
+            ocupado = true;
+            AtualizarModo();
+            barra.Visible = true;
+            barra.Value = 0;
+            string arq = null;
+            try
+            {
+                await Task.Run(() =>
+                {
+                    arq = Program.Diagnosticar(null, (i, n, nome) => BeginInvoke(new Action(() =>
+                    {
+                        barra.Maximum = n;
+                        barra.Value = Math.Min(i, n);
+                        status.Text = $"Lendo {nome}... ({i}/{n})";
+                    }))).arquivo;
+                });
+                ultimoRelatorio = arq;
+                status.Text = $"Relatório salvo na Área de Trabalho: {Path.GetFileName(arq)} — abriu no navegador. Mande esse arquivo para quem vai te ajudar.";
+                abrir.Visible = true;
+                try { Process.Start(arq); } catch { }
+            }
+            catch (Exception ex)
+            {
+                status.Text = "Não consegui terminar o diagnóstico: " + ex.Message;
+            }
+            finally
+            {
+                barra.Visible = false;
+                ocupado = false;
+                AtualizarModo();
+            }
+        }
+
+        void Elevado(string args, string oque)
+        {
+            var p = Program.ComoAdmin(args);
+            if (p == null)
+            {
+                status.Text = $"Sem a permissão de administrador não dá para abrir {oque}. Nada foi alterado.";
+                return;
+            }
+            ocupado = true;
+            AtualizarModo();
+            status.Text = $"{oque}: aguardando a janela terminar...";
+            Task.Run(() => { try { p.WaitForExit(); } catch { } }).ContinueWith(_ => BeginInvoke(new Action(() =>
+            {
+                ocupado = false;
+                AtualizarModo();
+                status.Text = oque == "ajustes" ? "Janela de ajustes fechada." : Ajustes.ModoGamesLigado ? "Modo Games ligado. Bom jogo! Depois use \"Voltar ao normal\"." : "Tudo de volta ao normal.";
+            })));
+        }
+    }
+}

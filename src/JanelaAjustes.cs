@@ -26,7 +26,7 @@ namespace OtimizaPC
             this.recarregar = recarregar;
             this.admin = admin;
 
-            Text = $"OtimizaPC {Program.Versao} — Ajustes recomendados";
+            Text = $"{Program.Nome} {Program.Versao} — Ajustes recomendados";
             Font = new Font("Segoe UI", 9.75f);
             StartPosition = FormStartPosition.CenterScreen;
             AutoScaleMode = AutoScaleMode.Dpi;
@@ -39,7 +39,7 @@ namespace OtimizaPC
             {
                 Dock = DockStyle.Top, Height = admin ? 78 : 100, Padding = new Padding(18, 12, 18, 8),
                 BackColor = Color.FromArgb(28, 24, 64), ForeColor = Color.FromArgb(228, 230, 245),
-                Text = "⚡ OtimizaPC — Ajustes recomendados\n" + "Marque o que você quer que o OtimizaPC mude e clique em \"Aplicar selecionados\". Antes de mudar, ele cria um ponto de restauração do Windows " +
+                Text = $"⚡ {Program.Nome} — Ajustes recomendados\n" + "Marque o que você quer que o programa mude e clique em \"Aplicar selecionados\". Antes de mudar, ele cria um ponto de restauração do Windows " +
                        "e guarda como estava cada item: o botão \"Desfazer tudo\" volta exatamente ao que era. Clique numa linha para ver a explicação." +
                        (admin ? "" : "\nSem administrador: os itens de energia, memória e do sistema vão falhar."),
             };
@@ -133,7 +133,7 @@ namespace OtimizaPC
             }
             lista.EndUpdate();
             if (mostrar.Count == 0)
-                status.Text = "Nada para ajustar: tudo o que o OtimizaPC sabe mudar sozinho já está como recomendado. 👍";
+                status.Text = "Nada para ajustar: tudo o que o programa sabe mudar sozinho já está como recomendado. 👍";
             else
                 status.Text = $"{mostrar.Count(a => a.Precisa)} ajuste(s) sugerido(s). Os marcados são os recomendados; os outros dependem de você.";
             AtualizarBotoes();
@@ -201,7 +201,7 @@ namespace OtimizaPC
             sel = cat.Where(sel.Contains).ToList();
             bool reiniciar = sel.Any(a => a.Reiniciar);
             var r = MessageBox.Show(this,
-                $"Aplicar {sel.Count} ajuste(s)?\n\nAntes, o OtimizaPC cria um ponto de restauração e guarda como estava cada item (dá para voltar com \"Desfazer tudo\")." +
+                $"Aplicar {sel.Count} ajuste(s)?\n\nAntes, o programa cria um ponto de restauração e guarda como estava cada item (dá para voltar com \"Desfazer tudo\")." +
                 (reiniciar ? "\n\nAlguns só valem depois de reiniciar o PC." : "") +
                 (sel.Any(a => a.Id == "ow_textura") ? "\n\nFeche o Overwatch antes." : ""),
                 "Aplicar ajustes", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
@@ -235,7 +235,7 @@ namespace OtimizaPC
         async Task Desfazer()
         {
             int n = Ajustes.QuantosGuardados();
-            if (MessageBox.Show(this, $"Voltar {n} ajuste(s) para como estavam antes do OtimizaPC?\n\n(O cache de shaders apagado não volta, mas ele se refaz sozinho.)",
+            if (MessageBox.Show(this, $"Voltar {n} ajuste(s) para como estavam antes dos ajustes?\n\n(O cache de shaders apagado não volta, mas ele se refaz sozinho.)",
                     "Desfazer tudo", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
             Ocupado(true);
             List<string> log = null;
