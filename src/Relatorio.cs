@@ -42,28 +42,28 @@ namespace OtimizaPC
         }
 
         const string Css = @"
-:root{--bg:#0b0d12;--bg2:#10131a;--card:#151922;--card2:#1b2030;--borda:#252b3a;--txt:#e9ecf3;--sub:#98a1b3;--fraco:#6c7486;
---prob:#ff5d5d;--aten:#ffb547;--ok:#3ccf8e;--info:#6aa8ff;--acc1:#7c5cff;--acc2:#22d3ee;--r:14px}
+:root{--bg:#090f0b;--bg2:#0d1510;--card:#121c16;--card2:#17241c;--borda:#22352a;--txt:#e9ecf3;--sub:#98a1b3;--fraco:#6c7486;
+--prob:#ff5d5d;--aten:#ffb547;--ok:#3ccf8e;--info:#6aa8ff;--acc1:#22c55e;--acc2:#a3e635;--r:14px}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:16px}
-body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1d1640 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#0c2a33 0%,transparent 55%),var(--bg);
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#0f3a22 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#24300c 0%,transparent 55%),var(--bg);
 color:var(--txt);font:15px/1.6 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .casca{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;max-width:1240px;margin:0 auto;padding:28px 22px 70px}
 nav.lado{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:4px}
 nav.lado .marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin:4px 0 18px}
-.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--acc1),var(--acc2));display:grid;place-items:center;font-size:16px;box-shadow:0 4px 18px #7c5cff55}
+.logo{width:30px;height:30px;border-radius:9px;background:#0f2a1a;border:1px solid #22c55e66;display:grid;place-items:center;box-shadow:0 4px 18px #22c55e40}
 nav.lado a{display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:var(--sub);font-size:13.5px;padding:6px 10px;border-radius:8px}
 nav.lado a:hover{background:var(--card);color:var(--txt)}
 nav.lado .tit{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--fraco);margin:16px 10px 6px}
 .cont{font-size:11px;font-weight:700;border-radius:20px;padding:0 7px;line-height:18px;height:18px}
 .cont.prob{background:#ff5d5d26;color:var(--prob)}.cont.aten{background:#ffb54726;color:var(--aten)}.cont.ok{background:#3ccf8e1f;color:var(--ok)}
 main{min-width:0}
-.hero{position:relative;overflow:hidden;border-radius:20px;padding:26px 28px;background:linear-gradient(135deg,#1c1840 0%,#131a2c 55%,#0e2430 100%);border:1px solid #2c2f52}
-.hero:after{content:'';position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#7c5cff40,transparent 70%)}
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:26px 28px;background:linear-gradient(135deg,#10301e 0%,#11241a 55%,#16280e 100%);border:1px solid #1f4a2e}
+.hero:after{content:'';position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#22c55e40,transparent 70%)}
 .hero h1{margin:0;font-size:28px;letter-spacing:-.01em}.hero .sub{color:#b7bfd3;font-size:13.5px;margin-top:4px}
-.pilula{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#cfe9f2;background:#22d3ee1a;border:1px solid #22d3ee40;border-radius:20px;padding:3px 10px;margin-top:12px}
+.pilula{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#e3f5c4;background:#a3e6351a;border:1px solid #a3e63540;border-radius:20px;padding:3px 10px;margin-top:12px}
 .placar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px;position:relative;z-index:1}
-.placar div{background:#0b0d12a6;border:1px solid var(--borda);border-radius:var(--r);padding:12px 16px}
+.placar div{background:#090f0ba6;border:1px solid var(--borda);border-radius:var(--r);padding:12px 16px}
 .placar b{font-size:30px;display:block;line-height:1.1;font-variant-numeric:tabular-nums}.placar span{color:var(--sub);font-size:13px}
 .p1 b{color:var(--prob)}.p2 b{color:var(--aten)}.p3 b{color:var(--ok)}
 h2{font-size:19px;margin:38px 0 14px;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
@@ -91,7 +91,7 @@ tr:last-child td{border-bottom:0}th{color:var(--sub);font-weight:600;background:
 .fato{background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:10px 14px}.fato div{font-size:12px;color:var(--sub)}.fato b{font-weight:600;font-size:14px;word-break:break-word}
 .medidores{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-bottom:8px}
 .med{background:var(--card);border:1px solid var(--borda);border-radius:var(--r);padding:12px 16px}.medtop{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
-.medtop b{font-size:20px;font-variant-numeric:tabular-nums}.barra{height:8px;background:#0b0d12;border-radius:6px;margin:8px 0;overflow:hidden}.barra i{display:block;height:100%;border-radius:6px}
+.medtop b{font-size:20px;font-variant-numeric:tabular-nums}.barra{height:8px;background:#090f0b;border-radius:6px;margin:8px 0;overflow:hidden}.barra i{display:block;height:100%;border-radius:6px}
 .medtxt{font-size:12.5px;color:var(--sub)}
 .compinfo{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 6px}.chip{font-size:12.5px;border-radius:20px;padding:3px 11px;border:1px solid var(--borda);background:var(--card)}
 .chip.igual{color:var(--ok);border-color:#1f4a3b}.chip.dif{color:var(--aten);border-color:#5a4529}
@@ -102,11 +102,12 @@ h3.grupo{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(
 details.oks{margin-top:10px}details.oks summary{cursor:pointer;color:var(--sub);font-size:13.5px;padding:8px 12px;border:1px dashed var(--borda);border-radius:10px;list-style:none}
 details.oks summary::-webkit-details-marker{display:none}details.oks summary:before{content:'▸ ';color:var(--ok)}details.oks[open] summary:before{content:'▾ '}
 details.oks summary:hover{color:var(--txt)}
-.ajustes{margin-top:30px;border-radius:var(--r);padding:16px 20px;background:linear-gradient(135deg,#7c5cff1f,#22d3ee14);border:1px solid #3b3a6a}
-.ajustes b{color:#c8bcff}
+.ajustes{margin-top:30px;border-radius:var(--r);padding:16px 20px;background:linear-gradient(135deg,#22c55e1f,#a3e63514);border:1px solid #2f6b3f}
+.ajustes b{color:#bbf7d0}
 footer{margin-top:40px;color:var(--fraco);font-size:12.5px;border-top:1px solid var(--borda);padding-top:16px}
 @media (max-width:900px){.casca{grid-template-columns:1fr}nav.lado{display:none}.placar{grid-template-columns:1fr}}
 @media print{body{background:#fff;color:#111}nav.lado{display:none}.casca{display:block}.card,.med,.fato,.prioridades li{break-inside:avoid}}
+.hero{position:relative;overflow:hidden}.hero>*{position:relative}.hero>.dagua{position:absolute;right:-30px;top:-40px;opacity:.09;transform:rotate(14deg);pointer-events:none}
 ";
 
         public static string Gerar(Contexto c)
@@ -121,7 +122,7 @@ footer{margin-top:40px;color:var(--fraco);font-size:12.5px;border-top:1px solid 
             sb.Append($"<title>Diagnóstico do PC — {E(Environment.MachineName)}</title><style>{Css}</style></head><body><div class='casca'>");
 
             // ---------- menu lateral
-            sb.Append($"<nav class='lado'><div class='marca'><div class='logo'>⚡</div>{E(Program.Nome)}</div>");
+            sb.Append($"<nav class='lado'><div class='marca'><div class='logo'>{Folha.Svg(22, "fl")}</div>{E(Program.Nome)}</div>");
             sb.Append("<a href='#topo'>Resumo</a>");
             if (c.Medidores.Count > 0) sb.Append("<a href='#uso'>Uso agora</a>");
             sb.Append($"<a href='#prioridades'>Prioridades {(pendentes.Count > 0 ? $"<span class='cont aten'>{pendentes.Count}</span>" : "")}</a>");
@@ -140,7 +141,7 @@ footer{margin-top:40px;color:var(--fraco);font-size:12.5px;border-top:1px solid 
             sb.Append("</nav><main>");
 
             // ---------- topo
-            sb.Append("<section class='hero' id='topo'><h1>Diagnóstico do PC para jogos</h1>");
+            sb.Append($"<section class='hero' id='topo'><div class='dagua'>{Folha.Svg(260, "fd")}</div><h1>Diagnóstico do PC para jogos</h1>");
             sb.Append($"<div class='sub'>{E(Environment.MachineName)} · {DateTime.Now:dd/MM/yyyy HH:mm} · {E(Program.Nome)} {Program.Versao} · por {E(Program.Criador)}</div>");
             sb.Append("<div class='pilula'>🔒 Só leitura: nada foi alterado no PC</div>");
             sb.Append($"<div class='placar'><div class='p1'><b>{nProb}</b><span>problemas</span></div><div class='p2'><b>{nAten}</b><span>pontos de atenção</span></div><div class='p3'><b>{nOk}</b><span>itens OK</span></div></div></section>");

@@ -32,14 +32,14 @@ namespace OtimizaPC
             AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(1080, 680);
             MinimumSize = new Size(800, 500);
-            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            try { Icon = Folha.Icone; } catch { }
 
-            BackColor = Color.FromArgb(246, 247, 251);
+            BackColor = Color.FromArgb(244, 248, 245);
             var topo = new Label
             {
                 Dock = DockStyle.Top, Height = admin ? 78 : 100, Padding = new Padding(18, 12, 18, 8),
-                BackColor = Color.FromArgb(28, 24, 64), ForeColor = Color.FromArgb(228, 230, 245),
-                Text = $"⚡ {Program.Nome} — Ajustes recomendados\n" + "Marque o que você quer que o programa mude e clique em \"Aplicar selecionados\". Antes de mudar, ele cria um ponto de restauração do Windows " +
+                BackColor = Color.FromArgb(12, 38, 24), ForeColor = Color.FromArgb(225, 242, 229),
+                Text = $"🌿 {Program.Nome} — Ajustes recomendados\n" + "Marque o que você quer que o programa mude e clique em \"Aplicar selecionados\". Antes de mudar, ele cria um ponto de restauração do Windows " +
                        "e guarda como estava cada item: o botão \"Desfazer tudo\" volta exatamente ao que era. Clique numa linha para ver a explicação." +
                        (admin ? "" : "\nSem administrador: os itens de energia, memória e do sistema vão falhar."),
             };
@@ -65,7 +65,7 @@ namespace OtimizaPC
             explica.ReadOnly = true;
             explica.Height = 84;
             explica.ScrollBars = ScrollBars.Vertical;
-            explica.BackColor = Color.FromArgb(238, 240, 250);
+            explica.BackColor = Color.FromArgb(234, 245, 237);
             explica.BorderStyle = BorderStyle.None;
             explica.Padding = new Padding(10);
 
@@ -78,12 +78,12 @@ namespace OtimizaPC
             foreach (var b in new[] { bFechar, bDesfazer, bAplicar, bLimpar, bMarcar })
             {
                 b.FlatStyle = FlatStyle.Flat;
-                b.FlatAppearance.BorderColor = Color.FromArgb(200, 204, 220);
+                b.FlatAppearance.BorderColor = Color.FromArgb(196, 218, 202);
                 b.BackColor = Color.White;
             }
-            bAplicar.BackColor = Color.FromArgb(124, 92, 255);
+            bAplicar.BackColor = Color.FromArgb(22, 163, 74);
             bAplicar.ForeColor = Color.White;
-            bAplicar.FlatAppearance.BorderColor = Color.FromArgb(104, 72, 235);
+            bAplicar.FlatAppearance.BorderColor = Color.FromArgb(21, 128, 61);
             Botao(bLimpar, "Desmarcar tudo", (s, e) => Marcar(_ => false));
             Botao(bMarcar, "Marcar recomendados", (s, e) => Marcar(a => a.Marcado));
             botoes.Controls.AddRange(new Control[] { bFechar, bDesfazer, bAplicar, bLimpar, bMarcar });

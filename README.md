@@ -1,4 +1,4 @@
-# Optimização Cannabicá ⚡
+# FPS De Elite 🌿
 
 **por Noia De Elite** · diagnóstico e otimização de PC para jogos no Windows 10/11, com foco em Overwatch. É um `.exe` pequeno, sem instalação, que roda em qualquer Windows 10/11 (usa o .NET Framework 4.8, que já vem no sistema). O código e o arquivo se chamam `OtimizaPC`.
 

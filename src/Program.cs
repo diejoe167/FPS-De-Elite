@@ -11,7 +11,7 @@ namespace OtimizaPC
     {
         public const string Versao = "0.7.0";
         /// <summary>Nome que aparece nas telas e no relatório (o .exe e o repositório continuam OtimizaPC).</summary>
-        public const string Nome = "Optimização Cannabicá";
+        public const string Nome = "FPS De Elite";
         public const string Criador = "Noia De Elite";
 
         /// <summary>
@@ -25,6 +25,14 @@ namespace OtimizaPC
             try { Console.OutputEncoding = Encoding.UTF8; } catch { }
 
             if (args.Contains("--ajustes")) return Ajustes.Rodar(args);
+            int iIco = Array.IndexOf(args, "--gerar-icone");
+            if (iIco >= 0 && iIco + 1 < args.Length)
+            {
+                string arqIco = args[iIco + 1];
+                if (arqIco.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) using (var bmp = Folha.Imagem(256)) bmp.Save(arqIco);
+                else Folha.GravarIco(arqIco);
+                return 0;
+            }
             if (args.Contains("--modo-games") || args.Contains("--volta-modo-games")) return ModoGamesElevado(args.Contains("--modo-games"), args.Contains("--sem-tela"));
 
             // PC modelo: grava as configurações deste PC para embutir no .exe

@@ -6,6 +6,7 @@
   -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <ApplicationIcon>folha.ico</ApplicationIcon>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
@@ -15,7 +16,7 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
     <Version>0.7.0</Version>
-    <Product>Optimização Cannabicá</Product>
+    <Product>FPS De Elite</Product>
     <Description>Diagnóstico de desempenho para jogos + ajustes com desfazer</Description>
     <Copyright>Noia De Elite</Copyright>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
