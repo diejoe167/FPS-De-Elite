@@ -1,5 +1,7 @@
 # FPS De Elite 🌿
 
+**⬇️ [Baixar o FPS-De-Elite.exe](https://github.com/diejoe167/OtimizaPC/releases/latest/download/FPS-De-Elite.exe)** (Windows 10/11, sem instalar)
+
 **por Noia De Elite** · diagnóstico e otimização de PC para jogos no Windows 10/11, com foco em Overwatch. É um `.exe` pequeno, sem instalação, que roda em qualquer Windows 10/11 (usa o .NET Framework 4.8, que já vem no sistema). O código e o arquivo se chamam `OtimizaPC`.
 
 Ao abrir, aparece a **tela inicial** com quatro botões:
