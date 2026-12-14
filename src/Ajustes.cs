@@ -76,6 +76,7 @@ namespace OtimizaPC
             Tenta("mouse", () => Mouse(l));
             Tenta("jogos", () => Jogos(l, c));
             Tenta("cache", () => Cache(l, c));
+            Tenta("rede", () => Rede(l));
             Tenta("inicialização", () => Inicializacao(l));
 
             foreach (var a in l)

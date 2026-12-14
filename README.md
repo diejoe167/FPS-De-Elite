@@ -12,6 +12,7 @@ Ao abrir, aparece a **tela inicial** com quatro botões:
 4. **↩️ Voltar do Modo Games:** volta cada item ao valor que tinha antes de ligar (backup em `%LOCALAPPDATA%\OtimizaPC\backup_modo_games.txt`).
 
 5. **🌎 Servidor do Overwatch:** lista as regiões com o ping de cada uma; você marca onde quer jogar e as outras ficam bloqueadas no Firewall do Windows **só para o Overwatch.exe** (Battle.net e Steam). "Liberar todos" remove as regras. Mesmo princípio do [dropship](https://github.com/stowmyy/dropship), de onde vem a lista de IPs por região (`ips.json`); não use os dois juntos.
+6. **📍 Registrador de quedas:** deixe aberto enquanto joga. Mede a cada segundo o roteador, a internet (1.1.1.1) e o servidor do Overwatch, conta as portas de rede de cada programa e vigia o aviso do Windows de "portas esgotadas" (eventos Tcpip 4231/4266). Caiu a partida? **Ctrl + Alt + M** (ou Q / Shift+F12, se o primeiro estiver ocupado) marca o momento e diz o provável culpado: casa, operadora, rota até a Blizzard, portas do PC ou servidor da Blizzard. Tudo fica em `%LOCALAPPDATA%\OtimizaPC\quedas\quedas_AAAA-MM-DD.txt`. Não precisa de administrador.
 
 Os botões 2 a 5 pedem permissão de administrador (UAC). Licença [MIT](LICENSE).
 
@@ -66,6 +67,7 @@ O botão **Ajustes recomendados** abre o programa de novo como administrador (UA
 | Monitor | Hz máximo na resolução atual, por monitor |
 | Mouse | desligar a aceleração |
 | Overwatch e jogos | placa "Alto desempenho" por jogo (só com duas placas), "desabilitar otimizações de tela cheia" (só em tela cheia), textura Ultra/Épica → Alta (com VRAM ≤ 8 GB e o jogo fechado) |
+| Rede | desligar a economia de energia da placa com cabo (Energia Eficiente Ethernet, Ethernet Verde, Gigabit Lite, Advanced EEE, Power Saving Mode, suspensão seletiva USB — a internet pisca ~5 s ao aplicar); dobrar a faixa de portas dinâmicas 16 mil → 32 mil (só se o Windows avisou que esgotaram nos últimos 30 dias) |
 | Limpeza | apagar o cache de shaders (> 10 GB; sem desfazer, ele se refaz) |
 | Inicialização | não abrir cada programa com o Windows (igual ao Gerenciador de Tarefas; antivírus e drivers de áudio/vídeo ficam fora) |
 
@@ -79,7 +81,7 @@ Precisa do .NET SDK 8 (o alvo é o .NET Framework 4.8, que já vem no Windows 10
 Gerar EXE.bat
 ```
 
-Gera `dist\OtimizaPC.exe` (e copia também para `C:\dev\_saidas\OtimizaPC\` se essa pasta existir). Linha de comando (sem tela, para testes): `--servidores --listar`, `--saida <pasta>`, `--sem-abrir`, `--modo-games --sem-tela`, `--volta-modo-games --sem-tela`.
+Gera `dist\OtimizaPC.exe` (e copia também para `C:\dev\_saidas\OtimizaPC\` se essa pasta existir). Linha de comando (sem tela, para testes): `--servidores --listar`, `--registrador`, `--saida <pasta>`, `--sem-abrir`, `--modo-games --sem-tela`, `--volta-modo-games --sem-tela`.
 
 O script também roda `--exportar-referencia` e embute as configurações do PC onde ele foi compilado no `.exe` (`src\referencia.txt`, fora do Git). É isso que alimenta a seção "Comparação com o PC modelo": compile no PC que você quer usar de modelo. Sem esse arquivo, a seção simplesmente não aparece.
 

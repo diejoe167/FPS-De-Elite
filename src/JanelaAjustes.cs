@@ -136,6 +136,7 @@ namespace OtimizaPC
             if (g.Contains("mem") || g.Contains("pagina")) return "💾";
             if (g.Contains("efeito") || g.Contains("visua")) return "✨";
             if (g.Contains("overwatch")) return "🎯";
+            if (g.Contains("rede")) return "🌐";
             if (g.Contains("vídeo") || g.Contains("video") || g.Contains("jogo") || g.Contains("windows")) return "🎮";
             return "•";
         }

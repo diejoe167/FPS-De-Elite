@@ -15,7 +15,7 @@ namespace OtimizaPC
         readonly Label status = new Label();
         readonly ProgressBar barra = new ProgressBar();
         readonly LinkLabel abrir = new LinkLabel();
-        Button bDiag, bAjustes, bModo, bVolta, bServ;
+        Button bDiag, bAjustes, bModo, bVolta, bServ, bReg;
         string ultimoRelatorio;
         bool ocupado;
 
@@ -61,10 +61,10 @@ namespace OtimizaPC
                 "Ligar Modo Games", Color.FromArgb(101, 163, 13), out bModo, (s, e) => Elevado("--modo-games", "Modo Games")), 0, 1);
             grade.Controls.Add(Cartao("↩️  Voltar do Modo Games", "Depois de jogar: volta cada item exatamente ao que estava antes de ligar o Modo Games (plano de energia, prioridades, mouse, serviços do Windows).",
                 "Voltar ao normal", Color.FromArgb(217, 119, 6), out bVolta, (s, e) => Elevado("--volta-modo-games", "Voltar do Modo Games")), 1, 1);
-            var serv = Cartao("🌎  Servidor do Overwatch", "Escolha onde jogar vendo o ping de cada região; as outras ficam bloqueadas só para o Overwatch.",
-                "Escolher servidor", Color.FromArgb(21, 128, 61), out bServ, (s, e) => Elevado("--servidores", "servidores"));
-            grade.Controls.Add(serv, 0, 2);
-            grade.SetColumnSpan(serv, 2);
+            grade.Controls.Add(Cartao("🌎  Servidor do Overwatch", "Escolha onde jogar vendo o ping de cada região; as outras ficam bloqueadas só para o Overwatch.",
+                "Escolher servidor", Color.FromArgb(21, 128, 61), out bServ, (s, e) => Elevado("--servidores", "servidores")), 0, 2);
+            grade.Controls.Add(Cartao("📍  Registrador de quedas", "Deixe aberto enquanto joga. Caiu? Um atalho de teclado marca o momento e ele diz se foi sua casa, a operadora ou a Blizzard.",
+                "Abrir registrador", Color.FromArgb(220, 38, 38), out bReg, (s, e) => AbrirRegistrador()), 1, 2);
 
             // ---------- rodapé
             var baixo = new Panel { Dock = DockStyle.Bottom, Height = 62, Padding = new Padding(20, 6, 20, 10), BackColor = Fundo };
@@ -125,7 +125,8 @@ namespace OtimizaPC
             bModo.Enabled = !ocupado && !ligado;
             bVolta.Enabled = !ocupado && ligado;
             bDiag.Enabled = bAjustes.Enabled = bServ.Enabled = !ocupado;
-            foreach (var b in new[] { bDiag, bAjustes, bModo, bVolta, bServ })
+            bReg.Enabled = true;
+            foreach (var b in new[] { bDiag, bAjustes, bModo, bVolta, bServ, bReg })
                 b.BackColor = b.Enabled ? (Color)b.Tag : Color.FromArgb(200, 212, 204);
         }
 
@@ -168,6 +169,16 @@ namespace OtimizaPC
                 ocupado = false;
                 AtualizarModo();
             }
+        }
+
+        void AbrirRegistrador()
+        {
+            try
+            {
+                Process.Start(Application.ExecutablePath, "--registrador");
+                status.Text = "Registrador de quedas aberto numa janela própria (pode fechar esta tela; ele continua).";
+            }
+            catch (Exception ex) { status.Text = "Não consegui abrir o registrador: " + ex.Message; }
         }
 
         void Elevado(string args, string oque)
