@@ -177,6 +177,7 @@ namespace OtimizaPC
             {
                 Process.Start(Application.ExecutablePath, "--registrador");
                 status.Text = "Registrador de quedas aberto numa janela própria (pode fechar esta tela; ele continua).";
+                WindowState = FormWindowState.Minimized;
             }
             catch (Exception ex) { status.Text = "Não consegui abrir o registrador: " + ex.Message; }
         }
@@ -192,8 +193,12 @@ namespace OtimizaPC
             ocupado = true;
             AtualizarModo();
             status.Text = $"{oque}: aguardando a janela terminar...";
+            // Janelas com tela própria: o menu some enquanto elas estão abertas e volta quando fecham ("← Menu principal").
+            bool esconder = oque == "ajustes" || oque == "servidores";
+            if (esconder) Hide();
             Task.Run(() => { try { p.WaitForExit(); } catch { } }).ContinueWith(_ => BeginInvoke(new Action(() =>
             {
+                if (esconder) { Show(); WindowState = FormWindowState.Normal; Activate(); }
                 ocupado = false;
                 AtualizarModo();
                 status.Text = oque == "ajustes" ? "Janela de ajustes fechada." : oque == "servidores" ? "Janela de servidores fechada." : Ajustes.ModoGamesLigado ? "Modo Games ligado. Bom jogo! Depois use \"Voltar ao normal\"." : "Tudo de volta ao normal.";

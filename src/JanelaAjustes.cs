@@ -80,7 +80,7 @@ namespace OtimizaPC
             var baixo = new Panel { Dock = DockStyle.Bottom, Height = 66, BackColor = Color.White, Padding = new Padding(16, 14, 16, 14) };
             baixo.Paint += (s, e) => { using (var p = new Pen(Borda)) e.Graphics.DrawLine(p, 0, 0, baixo.Width, 0); };
             var botoes = new FlowLayoutPanel { Dock = DockStyle.Right, FlowDirection = FlowDirection.RightToLeft, AutoSize = true, WrapContents = false, BackColor = Color.White };
-            Botao(bFechar, "Fechar", Color.White, Texto, (s, e) => Close());
+            Botao(bFechar, "← Menu principal", Color.White, Texto, (s, e) => Close());
             Botao(bAplicar, "Aplicar", Verde, Color.White, async (s, e) => await Aplicar());
             bAplicar.Font = new Font("Segoe UI Semibold", 10.5f);
             Botao(bDesfazer, "Desfazer tudo", Color.White, Color.FromArgb(180, 83, 9), async (s, e) => await Desfazer());

@@ -231,7 +231,7 @@ namespace OtimizaPC
                 b.Padding = new Padding(10, 0, 10, 0); b.Margin = new Padding(6, 0, 0, 0); b.Cursor = Cursors.Hand;
                 b.FlatAppearance.BorderColor = Color.FromArgb(196, 218, 202);
             }
-            Estilo(bFechar, "Fechar", Color.White, Color.Black);
+            Estilo(bFechar, "← Menu principal", Color.White, Color.Black);
             Estilo(bAplicar, "Aplicar", Color.FromArgb(22, 163, 74), Color.White);
             bAplicar.Font = new Font("Segoe UI Semibold", 10f);
             Estilo(bLiberar, "Liberar todos", Color.White, Color.Black);

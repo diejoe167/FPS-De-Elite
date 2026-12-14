@@ -120,12 +120,20 @@ namespace OtimizaPC
             bFechar.FlatAppearance.BorderColor = Color.FromArgb(200, 215, 205);
             bFechar.Click += (s, e) => Close();
             lStatus.Dock = DockStyle.Fill; lStatus.TextAlign = ContentAlignment.MiddleLeft; lStatus.ForeColor = Cinza; lStatus.Font = new Font("Segoe UI", 9f);
-            bMarcar.Dock = DockStyle.Left; bPasta.Dock = DockStyle.Left; bFechar.Dock = DockStyle.Right;
+            var bMenu = Botao("← Menu principal", Color.White, Color.FromArgb(30, 40, 34));
+            bMenu.Width = 160;
+            bMenu.FlatAppearance.BorderSize = 1;
+            bMenu.FlatAppearance.BorderColor = Color.FromArgb(200, 215, 205);
+            bMenu.Click += (s, e) => AbrirMenu();
+            new ToolTip().SetToolTip(bMenu, "Abre o menu principal. O registrador continua medindo.");
+            bMarcar.Dock = DockStyle.Left; bPasta.Dock = DockStyle.Left; bFechar.Dock = DockStyle.Right; bMenu.Dock = DockStyle.Right;
             baixo.Controls.Add(lStatus);
             baixo.Controls.Add(new Panel { Dock = DockStyle.Left, Width = 10, BackColor = Color.White });
             baixo.Controls.Add(bPasta);
             baixo.Controls.Add(new Panel { Dock = DockStyle.Left, Width = 10, BackColor = Color.White });
             baixo.Controls.Add(bMarcar);
+            baixo.Controls.Add(bMenu);
+            baixo.Controls.Add(new Panel { Dock = DockStyle.Right, Width = 10, BackColor = Color.White });
             baixo.Controls.Add(bFechar);
 
             lVeredito.Dock = DockStyle.Top;
@@ -480,6 +488,21 @@ namespace OtimizaPC
             catch { return null; }
         }
 
+        /// <summary>Traz o menu principal para a frente (ou abre um, se foi fechado). O registrador continua rodando.</summary>
+        void AbrirMenu()
+        {
+            try
+            {
+                int eu = Process.GetCurrentProcess().Id;
+                string tituloMenu = $"{Program.Nome} {Program.Versao}";
+                var menu = Process.GetProcessesByName(Process.GetCurrentProcess().ProcessName)
+                    .FirstOrDefault(p => p.Id != eu && p.MainWindowHandle != IntPtr.Zero && p.MainWindowTitle == tituloMenu);
+                if (menu != null) { ShowWindow(menu.MainWindowHandle, 9 /* SW_RESTORE */); SetForegroundWindow(menu.MainWindowHandle); }
+                else Process.Start(Application.ExecutablePath);
+            }
+            catch { }
+        }
+
         public static int Rodar()
         {
             Application.EnableVisualStyles();
@@ -493,5 +516,7 @@ namespace OtimizaPC
         [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h, int id, uint mod, uint vk);
         [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h, int id);
         [DllImport("user32.dll")] static extern bool FlashWindow(IntPtr h, bool invert);
+        [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
     }
 }
