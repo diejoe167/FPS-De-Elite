@@ -15,7 +15,7 @@ namespace OtimizaPC
         readonly Label status = new Label();
         readonly ProgressBar barra = new ProgressBar();
         readonly LinkLabel abrir = new LinkLabel();
-        Button bDiag, bAjustes, bModo, bVolta;
+        Button bDiag, bAjustes, bModo, bVolta, bServ;
         string ultimoRelatorio;
         bool ocupado;
 
@@ -26,8 +26,8 @@ namespace OtimizaPC
             BackColor = Fundo;
             StartPosition = FormStartPosition.CenterScreen;
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(860, 600);
-            MinimumSize = new Size(760, 560);
+            ClientSize = new Size(860, 760);
+            MinimumSize = new Size(760, 700);
             try { Icon = Folha.Icone; } catch { }
 
             // ---------- topo
@@ -47,11 +47,12 @@ namespace OtimizaPC
             topo.Resize += (s, e) => pilula.Location = new Point(topo.ClientSize.Width - pilula.Width - 24, 24);
 
             // ---------- cartões
-            var grade = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, Padding = new Padding(16, 14, 16, 6), BackColor = Fundo };
+            var grade = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 3, Padding = new Padding(16, 14, 16, 6), BackColor = Fundo };
             grade.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             grade.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            grade.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-            grade.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            grade.RowStyles.Add(new RowStyle(SizeType.Percent, 36));
+            grade.RowStyles.Add(new RowStyle(SizeType.Percent, 36));
+            grade.RowStyles.Add(new RowStyle(SizeType.Percent, 28));
             grade.Controls.Add(Cartao("🔍  Diagnóstico", "Lê o PC inteiro (memória, placa de vídeo, monitor, energia, Windows, Overwatch…) e abre um relatório com o que mais vale a pena mudar e como. Só lê: não muda nada.",
                 "Fazer diagnóstico", Color.FromArgb(13, 148, 136), out bDiag, async (s, e) => await Diagnostico()), 0, 0);
             grade.Controls.Add(Cartao("⚙️  Ajustes recomendados", "Você escolhe o que o programa muda sozinho (energia, monitor, mouse, paginação, cache, programas que abrem com o Windows…). Cria ponto de restauração e tem \"Desfazer tudo\".",
@@ -60,6 +61,10 @@ namespace OtimizaPC
                 "Ligar Modo Games", Color.FromArgb(101, 163, 13), out bModo, (s, e) => Elevado("--modo-games", "Modo Games")), 0, 1);
             grade.Controls.Add(Cartao("↩️  Voltar do Modo Games", "Depois de jogar: volta cada item exatamente ao que estava antes de ligar o Modo Games (plano de energia, prioridades, mouse, serviços do Windows).",
                 "Voltar ao normal", Color.FromArgb(217, 119, 6), out bVolta, (s, e) => Elevado("--volta-modo-games", "Voltar do Modo Games")), 1, 1);
+            var serv = Cartao("🌎  Servidor do Overwatch", "Escolha onde jogar vendo o ping de cada região; as outras ficam bloqueadas só para o Overwatch.",
+                "Escolher servidor", Color.FromArgb(21, 128, 61), out bServ, (s, e) => Elevado("--servidores", "servidores"));
+            grade.Controls.Add(serv, 0, 2);
+            grade.SetColumnSpan(serv, 2);
 
             // ---------- rodapé
             var baixo = new Panel { Dock = DockStyle.Bottom, Height = 62, Padding = new Padding(20, 6, 20, 10), BackColor = Fundo };
@@ -119,8 +124,8 @@ namespace OtimizaPC
             pilula.Location = new Point(pilula.Parent?.ClientSize.Width - pilula.Width - 24 ?? 600, 24);
             bModo.Enabled = !ocupado && !ligado;
             bVolta.Enabled = !ocupado && ligado;
-            bDiag.Enabled = bAjustes.Enabled = !ocupado;
-            foreach (var b in new[] { bDiag, bAjustes, bModo, bVolta })
+            bDiag.Enabled = bAjustes.Enabled = bServ.Enabled = !ocupado;
+            foreach (var b in new[] { bDiag, bAjustes, bModo, bVolta, bServ })
                 b.BackColor = b.Enabled ? (Color)b.Tag : Color.FromArgb(200, 212, 204);
         }
 
@@ -180,7 +185,7 @@ namespace OtimizaPC
             {
                 ocupado = false;
                 AtualizarModo();
-                status.Text = oque == "ajustes" ? "Janela de ajustes fechada." : Ajustes.ModoGamesLigado ? "Modo Games ligado. Bom jogo! Depois use \"Voltar ao normal\"." : "Tudo de volta ao normal.";
+                status.Text = oque == "ajustes" ? "Janela de ajustes fechada." : oque == "servidores" ? "Janela de servidores fechada." : Ajustes.ModoGamesLigado ? "Modo Games ligado. Bom jogo! Depois use \"Voltar ao normal\"." : "Tudo de volta ao normal.";
             })));
         }
     }

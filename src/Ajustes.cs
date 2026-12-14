@@ -514,7 +514,7 @@ namespace OtimizaPC
             }
         }
 
-        static string AcharOverwatch(Contexto c)
+        internal static string AcharOverwatch(Contexto c)
         {
             var cand = new List<string>();
             foreach (var chave in new[] { @"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers", @"Software\Microsoft\DirectX\UserGpuPreferences" })

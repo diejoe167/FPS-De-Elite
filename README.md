@@ -11,7 +11,9 @@ Ao abrir, aparece a **tela inicial** com quatro botões:
 3. **🎮 Modo Games:** antes de jogar. Liga o plano Alto desempenho com a CPU sem economia, dá prioridade ao jogo (agendamento, tarefa "Games", rede), desliga a gravação do Xbox, a aceleração do mouse e os atalhos de teclas de aderência, pausa o Windows Update, o SysMain e a telemetria, e baixa a prioridade do Explorer. **Não mexe** em Discord, clipes da NVIDIA, Spotify, antivírus, impressora ou download da Steam.
 4. **↩️ Voltar do Modo Games:** volta cada item ao valor que tinha antes de ligar (backup em `%LOCALAPPDATA%\OtimizaPC\backup_modo_games.txt`).
 
-Os botões 2, 3 e 4 pedem permissão de administrador (UAC). Licença [MIT](LICENSE).
+5. **🌎 Servidor do Overwatch:** lista as regiões com o ping de cada uma; você marca onde quer jogar e as outras ficam bloqueadas no Firewall do Windows **só para o Overwatch.exe** (Battle.net e Steam). "Liberar todos" remove as regras. Mesmo princípio do [dropship](https://github.com/stowmyy/dropship), de onde vem a lista de IPs por região (`ips.json`); não use os dois juntos.
+
+Os botões 2 a 5 pedem permissão de administrador (UAC). Licença [MIT](LICENSE).
 
 > ⚠️ O `.exe` não tem assinatura digital, então o Windows mostra "O Windows protegeu o computador". Clique em **Mais informações → Executar assim mesmo**. Se preferir, compile você mesmo (veja "Compilar").
 
@@ -77,7 +79,7 @@ Precisa do .NET SDK 8 (o alvo é o .NET Framework 4.8, que já vem no Windows 10
 Gerar EXE.bat
 ```
 
-Gera `dist\OtimizaPC.exe` (e copia também para `C:\dev\_saidas\OtimizaPC\` se essa pasta existir). Linha de comando (sem tela, para testes): `--saida <pasta>`, `--sem-abrir`, `--modo-games --sem-tela`, `--volta-modo-games --sem-tela`.
+Gera `dist\OtimizaPC.exe` (e copia também para `C:\dev\_saidas\OtimizaPC\` se essa pasta existir). Linha de comando (sem tela, para testes): `--servidores --listar`, `--saida <pasta>`, `--sem-abrir`, `--modo-games --sem-tela`, `--volta-modo-games --sem-tela`.
 
 O script também roda `--exportar-referencia` e embute as configurações do PC onde ele foi compilado no `.exe` (`src\referencia.txt`, fora do Git). É isso que alimenta a seção "Comparação com o PC modelo": compile no PC que você quer usar de modelo. Sem esse arquivo, a seção simplesmente não aparece.
 

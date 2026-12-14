@@ -15,7 +15,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>0.7.0</Version>
+    <Version>0.8.0</Version>
     <Product>FPS De Elite</Product>
     <Description>Diagnóstico de desempenho para jogos + ajustes com desfazer</Description>
     <Copyright>Noia De Elite</Copyright>
@@ -28,6 +28,8 @@
     <Reference Include="System.ServiceProcess" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="Microsoft.CSharp" />
   </ItemGroup>
 
   <!-- Configurações do PC de referência (geradas pelo "Gerar EXE.bat", opção exportar-referencia) -->
