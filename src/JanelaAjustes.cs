@@ -137,6 +137,7 @@ namespace OtimizaPC
             if (g.Contains("efeito") || g.Contains("visua")) return "✨";
             if (g.Contains("overwatch")) return "🎯";
             if (g.Contains("rede")) return "🌐";
+            if (g.Contains("segurança")) return "🛡";
             if (g.Contains("vídeo") || g.Contains("video") || g.Contains("jogo") || g.Contains("windows")) return "🎮";
             return "•";
         }
@@ -376,6 +377,8 @@ namespace OtimizaPC
         {
             base.OnClick(e);
             if (!A.Precisa || !PodeMudar()) return;
+            if (!Ligado && A.Aviso != null &&
+                MessageBox.Show(FindForm(), A.Aviso, "Tem certeza?", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             Ligado = !Ligado;
             Mudou?.Invoke();
         }

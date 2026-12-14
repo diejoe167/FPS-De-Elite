@@ -68,6 +68,7 @@ O botão **Ajustes recomendados** abre o programa de novo como administrador (UA
 | Mouse | desligar a aceleração |
 | Overwatch e jogos | placa "Alto desempenho" por jogo (só com duas placas), "desabilitar otimizações de tela cheia" (só em tela cheia), textura Ultra/Épica → Alta (com VRAM ≤ 8 GB e o jogo fechado) |
 | Rede | desligar a economia de energia da placa com cabo (Energia Eficiente Ethernet, Ethernet Verde, Gigabit Lite, Advanced EEE, Power Saving Mode, suspensão seletiva USB — a internet pisca ~5 s ao aplicar); dobrar a faixa de portas dinâmicas 16 mil → 32 mil (só se o Windows avisou que esgotaram nos últimos 30 dias) |
+| Segurança × FPS | desligar a integridade de memória / VBS (5–10% de FPS com a CPU no gargalo). Nunca vem marcado, pede confirmação com aviso ao ligar, vale depois de reiniciar; não aparece se estiver travado por UEFI ou política |
 | Limpeza | apagar o cache de shaders (> 10 GB; sem desfazer, ele se refaz) |
 | Inicialização | não abrir cada programa com o Windows (igual ao Gerenciador de Tarefas; antivírus e drivers de áudio/vídeo ficam fora) |
 

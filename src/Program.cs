@@ -9,7 +9,7 @@ namespace OtimizaPC
 {
     static class Program
     {
-        public const string Versao = "0.9.0";
+        public const string Versao = "0.9.1";
         /// <summary>Nome que aparece nas telas e no relatório (o .exe e o repositório continuam OtimizaPC).</summary>
         public const string Nome = "FPS De Elite";
         public const string Criador = "Noia De Elite";

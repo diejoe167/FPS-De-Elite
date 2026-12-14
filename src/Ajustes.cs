@@ -29,6 +29,8 @@ namespace OtimizaPC
         public Func<bool> Ok;
         /// <summary>Mensagem que o próprio ajuste deixa ao aplicar (ex.: quanto espaço liberou).</summary>
         public string Nota;
+        /// <summary>Pergunta de confirmação mostrada quando a pessoa LIGA este ajuste (para os que trocam segurança por desempenho).</summary>
+        public string Aviso;
 
         public bool Conferir() => Ok != null ? Ok() : string.Equals(LerAtual(), Alvo, StringComparison.OrdinalIgnoreCase);
     }
@@ -77,6 +79,7 @@ namespace OtimizaPC
             Tenta("jogos", () => Jogos(l, c));
             Tenta("cache", () => Cache(l, c));
             Tenta("rede", () => Rede(l));
+            Tenta("segurança", () => Seguranca(l));
             Tenta("inicialização", () => Inicializacao(l));
 
             foreach (var a in l)
