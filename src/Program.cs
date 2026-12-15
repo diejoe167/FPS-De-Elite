@@ -9,7 +9,7 @@ namespace OtimizaPC
 {
     static class Program
     {
-        public const string Versao = "0.9.2";
+        public const string Versao = "0.10.0";
         /// <summary>Nome que aparece nas telas e no relatório (o .exe e o repositório continuam OtimizaPC).</summary>
         public const string Nome = "FPS De Elite";
         public const string Criador = "Noia De Elite";
@@ -27,6 +27,7 @@ namespace OtimizaPC
             if (args.Contains("--ajustes")) return Ajustes.Rodar(args);
             if (args.Contains("--servidores")) return ServidoresOW.Rodar(args);
             if (args.Contains("--registrador")) return Registrador.Rodar();
+            if (args.Contains("--medidor")) return JanelaMedidor.Rodar(args);
             int iIco = Array.IndexOf(args, "--gerar-icone");
             if (iIco >= 0 && iIco + 1 < args.Length)
             {

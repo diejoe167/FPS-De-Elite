@@ -15,7 +15,7 @@ namespace OtimizaPC
         readonly Label status = new Label();
         readonly ProgressBar barra = new ProgressBar();
         readonly LinkLabel abrir = new LinkLabel();
-        Button bDiag, bAjustes, bModo, bVolta, bServ, bReg;
+        Button bDiag, bAjustes, bModo, bVolta, bServ, bReg, bMed;
         string ultimoRelatorio;
         bool ocupado;
 
@@ -29,8 +29,8 @@ namespace OtimizaPC
             BackColor = Fundo;
             StartPosition = FormStartPosition.CenterScreen;
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(860, 760);
-            MinimumSize = new Size(760, 700);
+            ClientSize = new Size(940, 820);
+            MinimumSize = new Size(940, 820);
             try { Icon = Folha.Icone; } catch { }
 
             // ---------- topo
@@ -53,9 +53,9 @@ namespace OtimizaPC
             var grade = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 3, Padding = new Padding(16, 14, 16, 6), BackColor = Fundo };
             grade.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             grade.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            grade.RowStyles.Add(new RowStyle(SizeType.Percent, 36));
-            grade.RowStyles.Add(new RowStyle(SizeType.Percent, 36));
-            grade.RowStyles.Add(new RowStyle(SizeType.Percent, 28));
+            grade.RowStyles.Add(new RowStyle(SizeType.Percent, 31));
+            grade.RowStyles.Add(new RowStyle(SizeType.Percent, 31));
+            grade.RowStyles.Add(new RowStyle(SizeType.Percent, 38));
             grade.Controls.Add(Cartao("🔍  Diagnóstico", "Lê o PC inteiro (memória, placa de vídeo, monitor, energia, Windows, Overwatch…) e abre um relatório com o que mais vale a pena mudar e como. Só lê: não muda nada.",
                 "Fazer diagnóstico", Color.FromArgb(13, 148, 136), out bDiag, async (s, e) => await Diagnostico()), 0, 0);
             grade.Controls.Add(Cartao("⚙️  Ajustes recomendados", "Você escolhe o que o programa muda sozinho (energia, monitor, mouse, paginação, cache, programas que abrem com o Windows…). Cria ponto de restauração e tem \"Desfazer tudo\".",
@@ -64,10 +64,16 @@ namespace OtimizaPC
                 "Ligar Modo Games", Color.FromArgb(101, 163, 13), out bModo, (s, e) => Elevado("--modo-games", "Modo Games")), 0, 1);
             grade.Controls.Add(Cartao("↩️  Voltar do Modo Games", "Depois de jogar: volta cada item exatamente ao que estava antes de ligar o Modo Games (plano de energia, prioridades, mouse, serviços do Windows).",
                 "Voltar ao normal", Color.FromArgb(217, 119, 6), out bVolta, (s, e) => Elevado("--volta-modo-games", "Voltar do Modo Games")), 1, 1);
-            grade.Controls.Add(Cartao("🌎  Servidor do Overwatch", "Escolha onde jogar vendo o ping de cada região; as outras ficam bloqueadas só para o Overwatch.",
-                "Escolher servidor", Color.FromArgb(21, 128, 61), out bServ, (s, e) => Elevado("--servidores", "servidores")), 0, 2);
-            grade.Controls.Add(Cartao("📍  Registrador de quedas", "Deixe aberto enquanto joga. Caiu? Um atalho de teclado marca o momento e ele diz se foi sua casa, a operadora ou a Blizzard.",
-                "Abrir registrador", Color.FromArgb(220, 38, 38), out bReg, (s, e) => AbrirRegistrador()), 1, 2);
+            var tres = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, Margin = new Padding(0), BackColor = Fundo };
+            for (int i = 0; i < 3; i++) tres.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
+            grade.Controls.Add(tres, 0, 2);
+            grade.SetColumnSpan(tres, 2);
+            tres.Controls.Add(Cartao("🌎  Servidor do OW", "Escolha onde jogar vendo o ping de cada região; as outras ficam bloqueadas só para o Overwatch.",
+                "Escolher servidor", Color.FromArgb(21, 128, 61), out bServ, (s, e) => Elevado("--servidores", "servidores")), 0, 0);
+            tres.Controls.Add(Cartao("📍  Registrador de quedas", "Deixe aberto enquanto joga. Caiu? Um atalho de teclado marca o momento e ele diz se foi sua casa, a operadora ou a Blizzard.",
+                "Abrir registrador", Color.FromArgb(220, 38, 38), out bReg, (s, e) => AbrirRegistrador()), 1, 0);
+            tres.Controls.Add(Cartao("📈  Medidor de engasgos", "FPS caiu ou trava? Grava cada quadro da partida e diz se quem segura é a placa, o processador ou o próprio jogo.",
+                "Medir o jogo", Color.FromArgb(37, 99, 235), out bMed, (s, e) => Elevado("--medidor", "medidor")), 2, 0);
 
             // ---------- rodapé
             var baixo = new Panel { Dock = DockStyle.Bottom, Height = 62, Padding = new Padding(20, 6, 20, 10), BackColor = Fundo };
@@ -127,9 +133,9 @@ namespace OtimizaPC
             pilula.Location = new Point(pilula.Parent?.ClientSize.Width - pilula.Width - 24 ?? 600, 24);
             bModo.Enabled = !ocupado && !ligado;
             bVolta.Enabled = !ocupado && ligado;
-            bDiag.Enabled = bAjustes.Enabled = bServ.Enabled = !ocupado;
+            bDiag.Enabled = bAjustes.Enabled = bServ.Enabled = bMed.Enabled = !ocupado;
             bReg.Enabled = true;
-            foreach (var b in new[] { bDiag, bAjustes, bModo, bVolta, bServ, bReg })
+            foreach (var b in new[] { bDiag, bAjustes, bModo, bVolta, bServ, bReg, bMed })
                 b.BackColor = b.Enabled ? (Color)b.Tag : Color.FromArgb(200, 212, 204);
         }
 
@@ -228,14 +234,14 @@ namespace OtimizaPC
             AtualizarModo();
             status.Text = $"{oque}: aguardando a janela terminar...";
             // Janelas com tela própria: o menu some enquanto elas estão abertas e volta quando fecham ("← Menu principal").
-            bool esconder = oque == "ajustes" || oque == "servidores";
+            bool esconder = oque == "ajustes" || oque == "servidores" || oque == "medidor";
             if (esconder) Hide();
             Task.Run(() => { try { p.WaitForExit(); } catch { } }).ContinueWith(_ => BeginInvoke(new Action(() =>
             {
                 if (esconder) { Show(); WindowState = FormWindowState.Normal; Activate(); }
                 ocupado = false;
                 AtualizarModo();
-                status.Text = oque == "ajustes" ? "Janela de ajustes fechada." : oque == "servidores" ? "Janela de servidores fechada." : Ajustes.ModoGamesLigado ? "Modo Games ligado. Bom jogo! Depois use \"Voltar ao normal\"." : "Tudo de volta ao normal.";
+                status.Text = oque == "ajustes" ? "Janela de ajustes fechada." : oque == "servidores" ? "Janela de servidores fechada." : oque == "medidor" ? "Medidor fechado. As medições ficam salvas." : Ajustes.ModoGamesLigado ? "Modo Games ligado. Bom jogo! Depois use \"Voltar ao normal\"." : "Tudo de volta ao normal.";
             })));
         }
     }

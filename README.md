@@ -4,7 +4,7 @@
 
 **por Noia De Elite** · diagnóstico e otimização de PC para jogos no Windows 10/11, com foco em Overwatch. É um `.exe` pequeno, sem instalação, que roda em qualquer Windows 10/11 (usa o .NET Framework 4.8, que já vem no sistema). O código e o arquivo se chamam `OtimizaPC`.
 
-Ao abrir, aparece a **tela inicial** com quatro botões:
+Ao abrir, aparece a **tela inicial**:
 
 1. **🔍 Diagnóstico (só leitura):** lê RAM, paginação, discos, placa de vídeo, monitores, energia, ajustes de jogo do Windows, BIOS, jogos instalados e o Overwatch. Gera um relatório HTML na Área de Trabalho com o que mais vale a pena mexer, em ordem de impacto, e **como resolver** cada item.
 2. **⚙️ Ajustes recomendados:** janela para escolher o que o programa muda sozinho. Antes de mexer, cria um ponto de restauração e guarda o valor antigo de cada item; **"Desfazer tudo"** volta exatamente ao que era.
@@ -13,10 +13,11 @@ Ao abrir, aparece a **tela inicial** com quatro botões:
 
 5. **🌎 Servidor do Overwatch:** lista as regiões com o ping de cada uma; você marca onde quer jogar e as outras ficam bloqueadas no Firewall do Windows **só para o Overwatch.exe** (Battle.net e Steam). "Liberar todos" remove as regras. Mesmo princípio do [dropship](https://github.com/stowmyy/dropship), de onde vem a lista de IPs por região (`ips.json`); não use os dois juntos.
 6. **📍 Registrador de quedas:** deixe aberto enquanto joga. Mede a cada segundo o roteador, a internet (1.1.1.1) e o servidor do Overwatch, conta as portas de rede de cada programa e vigia o aviso do Windows de "portas esgotadas" (eventos Tcpip 4231/4266). Caiu a partida? **Ctrl + Alt + M** (ou Q / Shift+F12, se o primeiro estiver ocupado) marca o momento e diz o provável culpado: casa, operadora, rota até a Blizzard, portas do PC ou servidor da Blizzard. Tudo fica em `%LOCALAPPDATA%\OtimizaPC\quedas\quedas_AAAA-MM-DD.txt`. Não precisa de administrador.
+7. **📈 Medidor de engasgos:** grava cada quadro do jogo que está na tela, entre um aperto e outro do atalho (**Ctrl + Alt + G**, ou J / K / Shift+F9 se estiver ocupado), e junto o uso da placa, do processador, da tarefa mais pesada do jogo, da memória e do disco. No fim diz o FPS médio, a média do 1% e do 0,1% piores quadros, as travadas por minuto, **o que segura o FPS** (placa, processador, um limite ou o próprio jogo) e **com o que as travadas coincidem**. Dá para informar o FPS que você tinha antes, comparar duas medições e copiar um resumo para o grupo (sem nome do PC nem do usuário). Tudo fica em `%LOCALAPPDATA%\OtimizaPC\medicoes\` (`.txt`, `.json` e os quadros em `.csv`). Só lê: usa o rastreamento de eventos do Windows (ETW, eventos *Present* do DXGI/D3D9, a mesma fonte do PresentMon), sem abrir nem injetar nada no processo do jogo. Jogos em Vulkan ou OpenGL podem não aparecer.
 
 **Atualização automática (a partir da 0.9.2):** ao abrir, o programa consulta a última versão publicada aqui no GitHub, baixa, confere o SHA-256 e troca o próprio .exe; se você ainda não clicou em nada, reabre já atualizado. Nenhum dado do PC é enviado. Sem internet ou sem permissão na pasta, continua na versão atual.
 
-Os botões 2 a 5 pedem permissão de administrador (UAC). Licença [MIT](LICENSE).
+Os botões 2 a 5 e o 7 pedem permissão de administrador (UAC). Licença [MIT](LICENSE).
 
 > ⚠️ O `.exe` não tem assinatura digital, então o Windows mostra "O Windows protegeu o computador". Clique em **Mais informações → Executar assim mesmo**. Se preferir, compile você mesmo (veja "Compilar").
 
@@ -49,7 +50,7 @@ Os botões 2 a 5 pedem permissão de administrador (UAC). Licença [MIT](LICENSE
 | **Comparação com o PC modelo** | ~43 configurações (energia, gráficos do Windows, efeitos visuais, paginação, mouse, Discord, Overwatch) lado a lado com as do PC modelo, embutidas no .exe pelo `Gerar EXE.bat` (`--exportar-referencia`) | o que está diferente + como mudar |
 | **Uso agora** | barras: CPU (e quem usa), RAM, memória confirmada, GPU, VRAM, temperatura, energia, disco | rodar com o jogo aberto mostra o quanto ele exige |
 
-Bibliotecas avaliadas (12-11): o LibreHardwareMonitor **não** é usado porque o driver WinRing0 é acusado pelo Defender. O PresentMon fica para o modo "durante o jogo", o NvAPIWrapper para a fase 2 e o AMD ADLX para quando algum amigo tiver placa AMD.
+Bibliotecas avaliadas (12-11): o LibreHardwareMonitor **não** é usado porque o driver WinRing0 é acusado pelo Defender. O PresentMon não é embutido: o Medidor de engasgos lê os mesmos eventos direto do Windows (conferido contra o PresentMon 2.3.1). O NvAPIWrapper para a fase 2 e o AMD ADLX para quando algum amigo tiver placa AMD.
 
 Itens que o programa **não** coloca, de propósito (placebo ou risco no PC dos outros): desligar SmartScreen ou Windows Update, ajustes de rede TCP, `disabledynamictick`, matar processos à força.
 
@@ -84,7 +85,7 @@ Precisa do .NET SDK 8 (o alvo é o .NET Framework 4.8, que já vem no Windows 10
 Gerar EXE.bat
 ```
 
-Gera `dist\OtimizaPC.exe` (e copia também para `C:\dev\_saidas\OtimizaPC\` se essa pasta existir). Linha de comando (sem tela, para testes): `--servidores --listar`, `--registrador`, `--atualizar`, `--saida <pasta>`, `--sem-abrir`, `--modo-games --sem-tela`, `--volta-modo-games --sem-tela`.
+Gera `dist\OtimizaPC.exe` (e copia também para `C:\dev\_saidas\OtimizaPC\` se essa pasta existir). Linha de comando (sem tela, para testes): `--servidores --listar`, `--registrador`, `--medidor` (ou `--medidor --segundos N --pid P --saida arq`, sem tela, como administrador), `--atualizar`, `--saida <pasta>`, `--sem-abrir`, `--modo-games --sem-tela`, `--volta-modo-games --sem-tela`.
 
 O script também roda `--exportar-referencia` e embute as configurações do PC onde ele foi compilado no `.exe` (`src\referencia.txt`, fora do Git). É isso que alimenta a seção "Comparação com o PC modelo": compile no PC que você quer usar de modelo. Sem esse arquivo, a seção simplesmente não aparece.
 
