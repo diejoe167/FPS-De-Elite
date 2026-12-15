@@ -19,8 +19,11 @@ namespace OtimizaPC
         string ultimoRelatorio;
         bool ocupado;
 
-        public TelaInicial()
+        readonly bool acabouDeAtualizar;
+
+        public TelaInicial(bool atualizado = false)
         {
+            acabouDeAtualizar = atualizado;
             Text = $"{Program.Nome} {Program.Versao}";
             Font = new Font("Segoe UI", 10f);
             BackColor = Fundo;
@@ -134,6 +137,37 @@ namespace OtimizaPC
         {
             base.OnLoad(e);
             AtualizarModo();
+            VerAtualizacao();
+        }
+
+        /// <summary>Procura versão nova em segundo plano. Se a pessoa ainda não começou nada, reabre já atualizado.</summary>
+        async void VerAtualizacao()
+        {
+            string textoInicial = status.Text;
+            if (acabouDeAtualizar)
+            {
+                status.Text = $"✔ Programa atualizado sozinho para a versão {Program.Versao}.";
+                await Task.Delay(3000); // dá tempo de a versão antiga fechar
+                await Task.Run(() => Atualizador.LimparAntigo());
+                return;
+            }
+            string v = null, det = null;
+            var r = await Task.Run(() => { Atualizador.LimparAntigo(); return Atualizador.Atualizar(out v, out det); });
+            if (IsDisposed) return;
+            bool parado = !ocupado && Visible && WindowState != FormWindowState.Minimized && status.Text == textoInicial;
+            if (r == Atualizador.Resultado.Trocado)
+            {
+                if (parado)
+                {
+                    try { Atualizador.Reabrir(); Close(); return; } catch { }
+                }
+                Text += $" · versão {v} pronta (entra na próxima vez que abrir)";
+            }
+            else if (v != null) // existe versão nova, mas não deu para trocar
+            {
+                Text += $" · existe a versão {v}";
+                if (parado) status.Text = $"Existe a versão {v}, mas não consegui atualizar sozinho ({det}). Baixe em {Atualizador.UrlBaixar}";
+            }
         }
 
         async Task Diagnostico()

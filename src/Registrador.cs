@@ -496,7 +496,7 @@ namespace OtimizaPC
                 int eu = Process.GetCurrentProcess().Id;
                 string tituloMenu = $"{Program.Nome} {Program.Versao}";
                 var menu = Process.GetProcessesByName(Process.GetCurrentProcess().ProcessName)
-                    .FirstOrDefault(p => p.Id != eu && p.MainWindowHandle != IntPtr.Zero && p.MainWindowTitle == tituloMenu);
+                    .FirstOrDefault(p => p.Id != eu && p.MainWindowHandle != IntPtr.Zero && (p.MainWindowTitle == tituloMenu || p.MainWindowTitle.StartsWith(tituloMenu + " ·")));
                 if (menu != null) { ShowWindow(menu.MainWindowHandle, 9 /* SW_RESTORE */); SetForegroundWindow(menu.MainWindowHandle); }
                 else Process.Start(Application.ExecutablePath);
             }

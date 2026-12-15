@@ -9,7 +9,7 @@ namespace OtimizaPC
 {
     static class Program
     {
-        public const string Versao = "0.9.1";
+        public const string Versao = "0.9.2";
         /// <summary>Nome que aparece nas telas e no relatório (o .exe e o repositório continuam OtimizaPC).</summary>
         public const string Nome = "FPS De Elite";
         public const string Criador = "Noia De Elite";
@@ -37,6 +37,13 @@ namespace OtimizaPC
             }
             if (args.Contains("--modo-games") || args.Contains("--volta-modo-games")) return ModoGamesElevado(args.Contains("--modo-games"), args.Contains("--sem-tela"));
 
+            if (args.Contains("--atualizar"))
+            {
+                var r = Atualizador.Atualizar(out string v, out string det);
+                Console.WriteLine($"{r} (atual {Versao}{(v != null ? ", publicada " + v : "")}){(det != null ? ": " + det : "")}");
+                return r == Atualizador.Resultado.Falhou || r == Atualizador.Resultado.SemPermissao ? 1 : 0;
+            }
+
             // PC modelo: grava as configurações deste PC para embutir no .exe
             int iRef = Array.IndexOf(args, "--exportar-referencia");
             if (iRef >= 0 && iRef + 1 < args.Length)
@@ -62,7 +69,7 @@ namespace OtimizaPC
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new TelaInicial());
+            Application.Run(new TelaInicial(args.Contains("--atualizado")));
             return 0;
         }
 
